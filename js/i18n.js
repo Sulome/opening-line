@@ -44,11 +44,12 @@ window.I18N = (function () {
       "btn.retry": "再试一次",
       "note.removed": "有一条没用上：它写了资料里没有的事。",
       "note.redo": "这批不算，重新写一遍。",
+      "note.selfclaim": "这句在替你说一件资料里没有的事，发出去前改掉。",
       "banner.preset": "这是预置示例，不是刚生成的。",
       "banner.quota": "这个免费接口每 45 秒才能用一次，这次没赶上。下面是之前跑好的示例。",
       "facts.title": "用到的事实",
       "facts.missing": "资料里找不到这句",
-      "facts.none": "这条没有引用资料里的原话，只是改写说法。",
+      "facts.none": "这条没有引用资料里的原话，说的是自己的话。",
       "prompt.open": "看实际发给模型的话",
       "prompt.len": "字"
     },
@@ -95,11 +96,12 @@ window.I18N = (function () {
       "btn.retry": "Try once more",
       "note.removed": "One draft didn't make it — it contained something not in the profile.",
       "note.redo": "That batch didn't hold up. Writing them again.",
+      "note.selfclaim": "This line claims something about you that is not in the profile. Fix it before sending.",
       "banner.preset": "A saved example, not something just generated.",
-      "banner.quota": "This free endpoint allows one request every 45 seconds, and it is not free right now. The cards below are saved examples.",
+      "banner.quota": "This free endpoint only allows one request every 45 seconds, and this one hit that limit. The cards below are saved examples.",
       "facts.title": "What it drew on",
       "facts.missing": "not found in the profile",
-      "facts.none": "No line from the profile is quoted here — this one only changes the wording.",
+      "facts.none": "No line from the profile is quoted here — this one says something of its own.",
       "prompt.open": "See what actually goes to the model",
       "prompt.len": "chars"
     }

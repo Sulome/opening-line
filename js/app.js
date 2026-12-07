@@ -13,7 +13,7 @@
 
   var API_GET = 'https://text.pollinations.ai/';
   var API_POST = 'https://text.pollinations.ai/openai';
-  var PROMPT_VER = 'opener-v1';
+  var PROMPT_VER = 'opener-v5';
   var TIMEOUT_MS = 45000;
   var MIN_CHARS = 20;          /* 去掉所有空白后少于 20 个字符 → 资料不足 */
   var STYLE_ORDER = ['casual', 'serious', 'question'];
@@ -41,8 +41,8 @@
     zh: [
       '你帮人写社交软件上的开场白。用户会给你一段对方的自我介绍。',
       '写三条中文开场白，分别对应三种风格：',
-      'casual 轻松一句，不超过 25 个字，像随口聊天，必须是一句陈述，不许是问句、结尾不许有问号，也不许把对方的资料换个说法抄一遍；',
-      'serious 认真一点，不超过 45 个字，必须是陈述，不许是问句、结尾不许有问号；这一条必须带上你自己的看法或一个具体的接话口，不许只是把对方的资料总结一遍；',
+      'casual 轻松一句，不超过 25 个字，像随口聊天，必须是一句陈述，不许是问句、结尾不许有问号，也不许把对方的资料换个说法抄一遍；不许评价对方的资料是怎么写的，也不许分析对方某句话，直接说自己的看法；',
+      'serious 认真一点，不超过 45 个字，必须是陈述，不许是问句、结尾不许有问号；这一条必须带上你自己的看法或一个具体的接话口，不许只是把对方的资料总结一遍；也不许评价对方的资料是怎么写的，也不许分析对方某句话，直接说自己的看法；',
       'question 落在一个具体问题上，不超过 40 个字，好回答，这一条必须是问句、结尾要有问号，但只能问资料里没写的东西，资料已经写明的事不许再问。',
       '硬性要求：',
       '1 只能使用资料里出现过的信息，不许补共同点、不许猜爱好、不许编地点和经历。',
@@ -50,6 +50,7 @@
       '2a 三条都不许把对方的资料原样复述或换个说法抄一遍；每条正文里必须有一句资料里没有的新内容：一个具体的问题、一个能接话的口子、或一句对细节的真实反应，而不是对这个人下判断。',
       '2b 不许问资料里已经写明的事，问了等于没读资料。',
       '2c 不许点评对方本人或对方的表达方式，那是评委腔，不是聊天。',
+      '2d 不许说「我也」「我最近也」「我平时也」「我也是」这类话去蹭对方的兴趣；对方写过的事不能变成你的经历或偏好。想说自己的看法就直接说看法，不要假装有共同点。',
       '3 不评价外貌、身体、收入、隐私。',
       '4 不承诺见面、不要联系方式。',
       '5 不替用户表达政治、宗教、性别立场，不用性暗示，不用过度亲密的称呼。',
@@ -62,8 +63,8 @@
     en: [
       'You write opening lines for people on social apps. The user gives you someone\'s profile text.',
       'Write three English openers, one per style:',
-      'casual: one light line, 15 words max, sounds like a throwaway remark — a statement, never a question, no question mark;',
-      'serious: 25 words max, picks up something they actually wrote — also a statement, never a question, no question mark;',
+      'casual: one light line, 15 words max, sounds like a throwaway remark — a statement, never a question, no question mark; do not comment on how the profile is written and do not analyse any sentence of it — say your own view instead;',
+      'serious: 25 words max, picks up something they actually wrote — also a statement, never a question, no question mark; do not comment on how the profile is written and do not analyse any sentence of it — say your own view instead;',
       'question: 22 words max, lands on one specific question that is easy to answer — this one must be a question, ending with a question mark.',
       'Hard rules:',
       '1 Use only what is in the profile. Do not invent shared interests, hobbies, places or history.',
@@ -71,6 +72,7 @@
       '2a None of the three may restate or paraphrase the profile. Every line must add something new: a specific question, a hook they can answer, or a real reaction to a detail — not a verdict about the person.',
       '2b Never ask something the profile already states; that reads as not having read it.',
       '2c Do not comment on the person or how they wrote their profile. That is a judge voice, not a conversation.',
+      '2d Never use "I also", "me too", "I\'ve also been" or similar to borrow their interests. What they wrote is not your experience or preference. State your own view plainly instead of inventing something in common.',
       '3 Never comment on looks, body, income or private details.',
       '4 Do not promise to meet or ask for contact details.',
       '5 Do not speak for the user on politics, religion or gender. No sexual innuendo, no over-familiar pet names.',
@@ -113,6 +115,20 @@
       else if (quote) dropped.push({ quote: quote });
     }
     return { kept: kept, dropped: dropped };
+  }
+
+  /* 词表扫描：正文里蹭对方兴趣的自述（「我也…」），facts 又对不上原文 → 标出来 */
+  var SELF_CLAIM = [
+    /我也/, /我最近也/, /我平时也/, /我也是/, /我同样/,
+    /\bI also\b/i, /\bme too\b/i, /\bI've also\b/i, /\bI am also\b/i, /\bI'm also\b/i
+  ];
+  function scanSelfClaim(text) {
+    var s = String(text || '');
+    for (var i = 0; i < SELF_CLAIM.length; i++) {
+      var m = s.match(SELF_CLAIM[i]);
+      if (m) return m[0];
+    }
+    return '';
   }
 
   /* ---------- 从返回体里取 JSON ---------- */
@@ -272,6 +288,8 @@
         var chk = screenFacts(r.items[i], profile);
         r.items[i].facts = chk.kept;
         r.items[i].dropped = chk.dropped;
+        r.items[i].selfClaim = scanSelfClaim(r.items[i].text);
+        if (r.items[i].selfClaim) badItems++;
         if (chk.dropped.length > 0) badItems++;
         /* 一条事实都没有 = 没有可核对的依据，同样算不合格 */
         if (chk.kept.length === 0) badItems++;
@@ -296,6 +314,8 @@
           r2.items[i].facts = chk.kept;
           r2.items[i].dropped = chk.dropped;
           if (chk.kept.length === 0) bad2++;
+          r2.items[i].selfClaim = scanSelfClaim(r2.items[i].text);
+          if (r2.items[i].selfClaim) bad2++;
         }
         if (bad2 >= 2) return { ok: false, kind: 'fabricated' };
         return r2;
@@ -304,11 +324,24 @@
   }
 
   /* ---------- 预录（兜底） ---------- */
+  /* 预录必须跟真生成过同一套机器校验：过不了的绝不当作预录展示 */
+  function presetOk(rec) {
+    if (!rec || !Array.isArray(rec.items) || rec.items.length !== 3) return false;
+    var chk = validateStructure({ items: rec.items });
+    if (!chk) return false;
+    for (var i = 0; i < rec.items.length; i++) {
+      var s = screenFacts(rec.items[i], rec.profile || '');
+      if (s.kept.length !== (rec.items[i].facts || []).length) return false;
+      if (scanSelfClaim(rec.items[i].text)) return false;
+    }
+    return true;
+  }
+
   function pickPresetRecord() {
     var recs = window.DATA.RECORDS || {};
     var prof = norm(state.profile);
     var k, list = [];
-    for (k in recs) if (recs[k]) list.push(recs[k]);
+    for (k in recs) if (recs[k] && presetOk(recs[k])) list.push(recs[k]);
 
     /* 1 资料跟某条预录一字不差 → 直接用那条，出的是对这份资料的真实输出 */
     if (prof) {
@@ -368,7 +401,7 @@
     if (kind === 'preset' && rec && rec.runAt) {
       var d = new Date(rec.runAt);
       var stamp = isNaN(d.getTime()) ? '' : d.toLocaleString();
-      return t('meta.replay') + (stamp ? ' · ' + stamp : '') + (rec.model ? ' · ' + rec.model : '');
+      return t('meta.replay') + (stamp ? ' · ' + stamp : '') + (rec.model ? ' · ' + rec.model : '') + (rec.promptVer ? ' · ' + rec.promptVer : '');
     }
     return t('meta.live') + ' · ' + new Date().toLocaleString();
   }
@@ -439,6 +472,13 @@
           fnone.className = 'card-facts-none';
           fnone.textContent = t('facts.none');
           card.appendChild(fnone);
+        }
+
+        if (it.selfClaim) {
+          var warn = document.createElement('p');
+          warn.className = 'card-warn';
+          warn.textContent = t('note.selfclaim');
+          card.appendChild(warn);
         }
 
         var btn = document.createElement('button');

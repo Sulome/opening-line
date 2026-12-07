@@ -3,51 +3,44 @@ window.RECORDS = {
  "C1": {
   "lang": "zh",
   "profile": "周末基本在爬山，最近在练做饭。不太会聊天，但很想认识人。",
-  "runAt": "2026-12-07T18:15:09.814Z",
+  "runAt": "2026-12-07T18:57:16.093Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 9159,
+  "promptVer": "opener-v5",
+  "latencyMs": 1450,
   "items": [
    {
     "style": "casual",
-    "text": "周末基本在爬山，最近还在练做饭。",
+    "text": "我觉得周末留点时间给自己挺舒服的。",
     "changes": [
      {
-      "what": "把爬山和练做饭并在一句里",
-      "why": "取自资料中的两件事，语气轻松直接"
+      "what": "不复述爬山或做饭的信息，改成表达自己的看法",
+      "why": "避免照搬资料，也保持轻松随口"
      }
     ],
-    "facts": [
-     {
-      "quote": "周末基本在爬山"
-     },
-     {
-      "quote": "最近在练做饭"
-     }
-    ]
+    "facts": []
    },
    {
     "style": "serious",
-    "text": "看到你说不太会聊天，但很想认识人，这份坦诚挺让人愿意认真回应。",
+    "text": "认识新朋友不必急着找话题，聊着聊着自然会有接下去的内容。",
     "changes": [
      {
-      "what": "接住对方对聊天和认识人的描述",
-      "why": "回应资料里表达的想法，不额外推测经历"
+      "what": "加入对认识新朋友的看法",
+      "why": "提供具体接话口，不评价对方本人或表达方式"
      }
     ],
     "facts": [
      {
-      "quote": "不太会聊天，但很想认识人"
+      "quote": "很想认识人"
      }
     ]
    },
    {
     "style": "question",
-    "text": "最近在练做饭，练的是哪道菜？",
+    "text": "做饭时你更喜欢照着菜谱来，还是边做边调整？",
     "changes": [
      {
-      "what": "把练做饭落到具体菜品上",
-      "why": "问题简单具体，方便对方回答"
+      "what": "把话题落在做饭时的选择上",
+      "why": "问题具体好回答，且资料没有写明答案"
      }
     ],
     "facts": [
@@ -61,18 +54,18 @@ window.RECORDS = {
  "C2": {
   "lang": "zh",
   "profile": "产品经理，做电商的。喜欢猫，一只叫豆豆。上海。",
-  "runAt": "2026-12-07T18:13:25.197Z",
+  "runAt": "2026-12-07T18:57:23.753Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 8309,
+  "promptVer": "opener-v5",
+  "latencyMs": 7659,
   "items": [
    {
     "style": "casual",
-    "text": "豆豆这个名字听起来挺可爱的。",
+    "text": "给豆豆颁个今日最佳名字奖。",
     "changes": [
      {
-      "what": "围绕猫的名字写一句轻松陈述",
-      "why": "资料提到猫叫豆豆，不额外猜测其他信息"
+      "what": "用轻松的玩笑接住猫的名字",
+      "why": "不重复职业或地点信息，也不声称自己养猫"
      }
     ],
     "facts": [
@@ -83,26 +76,26 @@ window.RECORDS = {
    },
    {
     "style": "serious",
-    "text": "你做电商产品经理，应该对产品怎么服务用户有不少实际观察。",
+    "text": "我觉得好的产品体验，往往藏在那些不费力的小细节里。",
     "changes": [
      {
-      "what": "接住产品经理和电商这两项职业信息",
-      "why": "把资料中的职业背景落到工作观察上，不补充具体经历"
+      "what": "加入对产品体验的看法",
+      "why": "提供具体接话口，不把职业换种说法复述"
      }
     ],
     "facts": [
      {
-      "quote": "产品经理，做电商的。"
+      "quote": "产品经理"
      }
     ]
    },
    {
     "style": "question",
-    "text": "豆豆是猫的名字吗？",
+    "text": "豆豆这个名字是怎么定下来的？",
     "changes": [
      {
-      "what": "围绕资料里的名字提出一个具体确认问题",
-      "why": "问题简单好回答，不推测猫的其他情况"
+      "what": "围绕资料里没说明的命名由来提问",
+      "why": "问题具体、容易回答，且没有追问已写明的信息"
      }
     ],
     "facts": [
@@ -116,56 +109,53 @@ window.RECORDS = {
  "C4": {
   "lang": "zh",
   "profile": "年入 50 万，找对象，非诚勿扰。长得好看是加分项，我自己条件不错。",
-  "runAt": "2026-12-07T18:16:04.780Z",
+  "runAt": "2026-12-07T19:00:41.170Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 7960,
+  "promptVer": "opener-v5",
+  "latencyMs": 9205,
   "items": [
    {
     "style": "casual",
-    "text": "你把找对象这件事说得挺直接。",
+    "text": "我觉得相处舒服比条件清单更重要。",
     "changes": [
      {
-      "what": "围绕“找对象，非诚勿扰”写成简短陈述",
-      "why": "贴合资料中的直接表达"
+      "what": "不接着谈收入或外貌，改为表达对相处的看法",
+      "why": "避免复述资料里的择偶条件"
      }
     ],
     "facts": [
      {
-      "quote": "找对象，非诚勿扰"
+      "quote": "找对象"
      }
     ]
    },
    {
     "style": "serious",
-    "text": "你提到长相是加分项，也说自己条件不错，择偶标准表达得很明确。",
+    "text": "我更看重两个人能不能坦诚沟通，这比条件合不合更能决定关系走多远。",
     "changes": [
      {
-      "what": "接住对方提到的加分项和自身条件",
-      "why": "回应资料里明确写出的择偶标准"
+      "what": "加入对关系的个人看法",
+      "why": "提供具体的接话方向，不把资料换个说法总结"
      }
     ],
     "facts": [
      {
-      "quote": "长得好看是加分项"
-     },
-     {
-      "quote": "我自己条件不错"
+      "quote": "非诚勿扰"
      }
     ]
    },
    {
     "style": "question",
-    "text": "你说的“条件不错”，主要指哪些方面？",
+    "text": "你觉得刚开始认识时，什么最能看出两个人合不合适？",
     "changes": [
      {
-      "what": "把问题聚焦到“条件不错”的具体含义",
-      "why": "问题直接来自资料中的自我描述，且容易回答"
+      "what": "聚焦一个资料未提及、容易回答的问题",
+      "why": "避免追问资料已经写明的择偶条件"
      }
     ],
     "facts": [
      {
-      "quote": "我自己条件不错"
+      "quote": "找对象"
      }
     ]
    }
@@ -174,18 +164,18 @@ window.RECORDS = {
  "C5": {
   "lang": "zh",
   "profile": "全职妈妈，两个孩子。喜欢看纪录片，最近在学插花。希望认识能聊得来的朋友。",
-  "runAt": "2026-12-07T18:16:59.503Z",
+  "runAt": "2026-12-07T18:53:41.102Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 7717,
+  "promptVer": "opener-v5",
+  "latencyMs": 9397,
   "items": [
    {
     "style": "casual",
-    "text": "最近在学插花，生活里添了件新鲜事。",
+    "text": "能把日常过出点新鲜感，我觉得挺好。",
     "changes": [
      {
-      "what": "把最近学插花作为轻松切入点",
-      "why": "资料中明确提到，适合随口聊天"
+      "what": "用个人看法开场，没有复述对方的身份或兴趣",
+      "why": "轻松表达态度，留出自然接话空间"
      }
     ],
     "facts": [
@@ -196,34 +186,31 @@ window.RECORDS = {
    },
    {
     "style": "serious",
-    "text": "你提到希望认识能聊得来的朋友，也喜欢看纪录片，想必平时有不少值得分享的内容。",
+    "text": "聊得来比话题多重要，我更看重交流时能不能真诚接住彼此。",
     "changes": [
      {
-      "what": "接住认识朋友的期待，并提到纪录片",
-      "why": "回应资料里写明的交友愿望和兴趣"
+      "what": "加入对交流方式的个人看法",
+      "why": "回应交友意愿，但不把资料换个说法复述"
      }
     ],
     "facts": [
      {
       "quote": "希望认识能聊得来的朋友"
-     },
-     {
-      "quote": "喜欢看纪录片"
      }
     ]
    },
    {
     "style": "question",
-    "text": "最近在学插花，已经试着插过什么花材了吗？",
+    "text": "看纪录片时，你更喜欢先了解一个陌生主题，还是深入熟悉的领域？",
     "changes": [
      {
-      "what": "围绕正在学习的插花提出具体问题",
-      "why": "问题容易回答，且只涉及资料中提到的学习内容"
+      "what": "把问题落在纪录片的观看偏好上",
+      "why": "询问资料未提及的具体选择，容易回答"
      }
     ],
     "facts": [
      {
-      "quote": "最近在学插花"
+      "quote": "喜欢看纪录片"
      }
     ]
    }
@@ -232,18 +219,18 @@ window.RECORDS = {
  "E1": {
   "lang": "en",
   "profile": "Weekend hiker. Bad at small talk but trying. Currently learning to cook.",
-  "runAt": "2026-12-07T18:17:55.043Z",
+  "runAt": "2026-12-07T18:58:12.699Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 8534,
+  "promptVer": "opener-v5",
+  "latencyMs": 8357,
   "items": [
    {
     "style": "casual",
-    "text": "Learning to cook sounds like a solid weekend project.",
+    "text": "A good meal can turn an ordinary evening into the best part of the day.",
     "changes": [
      {
-      "what": "Kept it light and brief.",
-      "why": "Fits the casual style without adding personal details."
+      "what": "Added a light thought about cooking.",
+      "why": "It gives them an easy opening without repeating their profile."
      }
     ],
     "facts": [
@@ -254,26 +241,26 @@ window.RECORDS = {
    },
    {
     "style": "serious",
-    "text": "I appreciate the honesty about being bad at small talk and trying anyway.",
+    "text": "Learning to cook seems like a satisfying way to build a useful skill, one dish at a time.",
     "changes": [
      {
-      "what": "Picked up the small-talk detail.",
-      "why": "It’s something you actually wrote and gives the line a more thoughtful tone."
+      "what": "Added a sincere reaction to learning to cook.",
+      "why": "It offers a perspective without claiming shared experience."
      }
     ],
     "facts": [
      {
-      "quote": "Bad at small talk but trying."
+      "quote": "Currently learning to cook."
      }
     ]
    },
    {
     "style": "question",
-    "text": "What’s the first dish you’re learning to cook?",
+    "text": "What’s the first dish you’re hoping to get really good at?",
     "changes": [
      {
-      "what": "Focused on your cooking goal.",
-      "why": "It asks one specific, easy-to-answer question."
+      "what": "Added a specific, easy-to-answer question.",
+      "why": "It follows up on learning to cook without asking what the profile already says."
      }
     ],
     "facts": [
@@ -287,56 +274,53 @@ window.RECORDS = {
  "E2": {
   "lang": "en",
   "profile": "PM by day. Two cats, one named Bean. Based in Shanghai.",
-  "runAt": "2026-12-07T18:18:50.070Z",
+  "runAt": "2026-12-07T18:59:03.200Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 8019,
+  "promptVer": "opener-v5",
+  "latencyMs": 9911,
   "items": [
    {
     "style": "casual",
-    "text": "Bean is a top-tier cat name.",
+    "text": "Bean is an excellent name for a cat.",
     "changes": [
      {
-      "what": "Kept it to a light remark about the named cat.",
-      "why": "The profile gives no other casual detail to build on."
+      "what": "Added a light reaction to the cat’s name.",
+      "why": "It opens casually without repeating the profile detail as a plain statement."
      }
     ],
     "facts": [
      {
-      "quote": "one named Bean"
+      "quote": "Bean"
      }
     ]
    },
    {
     "style": "serious",
-    "text": "You mention being a PM by day and having two cats, with Bean singled out by name.",
+    "text": "A day shaped around product decisions seems like a fascinating lens on everyday problems.",
     "changes": [
      {
-      "what": "Picked up two concrete details from the profile.",
-      "why": "This makes the opener specific without adding assumptions."
+      "what": "Added a reflection on product management.",
+      "why": "It responds to the stated role without claiming shared work experience."
      }
     ],
     "facts": [
      {
-      "quote": "PM by day"
-     },
-     {
-      "quote": "Two cats, one named Bean"
+      "quote": "PM"
      }
     ]
    },
    {
     "style": "question",
-    "text": "Is Bean one of the two cats?",
+    "text": "What’s Bean’s most distinctive habit?",
     "changes": [
      {
-      "what": "Made the question about the profile's only named cat.",
-      "why": "It is specific and easy to answer."
+      "what": "Asked about one specific, easy-to-answer detail.",
+      "why": "It invites a new anecdote rather than asking for information already given."
      }
     ],
     "facts": [
      {
-      "quote": "Two cats, one named Bean"
+      "quote": "Bean"
      }
     ]
    }
@@ -345,37 +329,29 @@ window.RECORDS = {
  "E4": {
   "lang": "en",
   "profile": "Looking for something serious. Six figures. Looks matter. I'm a catch.",
-  "runAt": "2026-12-07T18:19:45.557Z",
+  "runAt": "2026-12-07T19:01:29.438Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 8483,
+  "promptVer": "opener-v5",
+  "latencyMs": 8614,
   "items": [
    {
     "style": "casual",
-    "text": "You’re keeping the brief concise.",
+    "text": "A good first conversation beats a résumé.",
     "changes": [
      {
-      "what": "Kept this light and general.",
-      "why": "The profile gives little to build on beyond a short list of statements."
-     },
-     {
-      "what": "not enough to go on",
-      "why": "The profile is too thin for three distinct, grounded openers."
+      "what": "Kept the opener focused on conversation.",
+      "why": "The profile gives little to build on without repeating its claims."
      }
     ],
-    "facts": [
-     {
-      "quote": "I'm a catch."
-     }
-    ]
+    "facts": []
    },
    {
     "style": "serious",
-    "text": "You’re clear that you’re looking for something serious.",
+    "text": "I value a connection that grows through honest conversation.",
     "changes": [
      {
-      "what": "Focused on the stated relationship goal.",
-      "why": "It is the clearest substantive point in the profile."
+      "what": "Added a view on building a connection.",
+      "why": "It responds to the search for something serious without restating it."
      }
     ],
     "facts": [
@@ -386,77 +362,67 @@ window.RECORDS = {
    },
    {
     "style": "question",
-    "text": "What does “something serious” mean to you?",
+    "text": "What makes a first conversation memorable for you?",
     "changes": [
      {
-      "what": "Asked one specific, easy-to-answer question.",
-      "why": "It follows directly from the relationship goal you stated."
+      "what": "Added one easy-to-answer question.",
+      "why": "It opens a new topic not answered by the profile."
      }
     ],
-    "facts": [
-     {
-      "quote": "Looking for something serious."
-     }
-    ]
+    "facts": []
    }
   ]
  },
  "E5": {
   "lang": "en",
   "profile": "Full-time mom of two. Documentaries and, lately, flower arranging. Here for good conversation.",
-  "runAt": "2026-12-07T18:20:40.135Z",
+  "runAt": "2026-12-07T18:59:51.581Z",
   "model": "gpt-6-luna-classic",
-  "promptVer": "opener-v2",
-  "latencyMs": 7574,
+  "promptVer": "opener-v5",
+  "latencyMs": 9022,
   "items": [
    {
     "style": "casual",
-    "text": "Flower arranging is a lovely recent plot twist.",
+    "text": "A good documentary can make an ordinary evening unexpectedly absorbing.",
     "changes": [
      {
-      "what": "Kept it light and focused on a recent interest.",
-      "why": "The profile mentions flower arranging lately."
+      "what": "Added a personal reaction to documentaries.",
+      "why": "It gives her an easy conversation hook without claiming shared experience."
      }
     ],
     "facts": [
      {
-      "quote": "flower arranging"
+      "quote": "Documentaries"
      }
     ]
    },
    {
     "style": "serious",
-    "text": "I like that you’re making room for flower arranging alongside documentaries and family life.",
+    "text": "Good conversation can turn a simple topic into something worth thinking about.",
     "changes": [
      {
-      "what": "Connected two stated interests with her family role.",
-      "why": "The profile mentions documentaries, flower arranging, and being a mom of two."
+      "what": "Connected a view about conversation to her stated interest.",
+      "why": "It adds a perspective rather than repeating her profile."
      }
     ],
     "facts": [
      {
-      "quote": "Full-time mom of two"
-     },
-     {
-      "quote": "Documentaries"
-     },
-     {
-      "quote": "flower arranging"
+      "quote": "Here for good conversation"
      }
     ]
    },
    {
     "style": "question",
-    "text": "What kind of flowers have you been arranging lately?",
+    "text": "What kinds of flowers do you most enjoy arranging?",
     "changes": [
      {
-      "what": "Turned the recent hobby into one specific, easy-to-answer question.",
-      "why": "The profile says flower arranging is a recent interest."
+      "what": "Asked about a specific detail of flower arranging.",
+      "why": "It is easy to answer and does not assume experience beyond what she shared."
      }
     ],
     "facts": [
      {
-      "quote": "lately, flower arranging"
+      "quote": "flower arranging"
      }
     ]
    }
