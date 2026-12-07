@@ -1,0 +1,74 @@
+{
+  "id": "E2",
+  "lang": "en",
+  "profile": "PM by day. Two cats, one named Bean. Based in Shanghai.",
+  "runAt": "2026-12-07T17:35:08.065Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 9046,
+  "raw": {
+    "items": [
+      {
+        "style": "casual",
+        "text": "PM by day, Bean by name—great profile detail.",
+        "changes": [
+          {
+            "what": "Kept it to one light line",
+            "why": "Matches the brief for a casual opener."
+          },
+          {
+            "what": "Picked out the cat’s name",
+            "why": "Uses a specific detail from the profile."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "PM by day"
+          },
+          {
+            "quote": "one named Bean"
+          }
+        ]
+      },
+      {
+        "style": "serious",
+        "text": "Your profile gives a concise snapshot: PM by day, two cats, and based in Shanghai.",
+        "changes": [
+          {
+            "what": "Turned the profile details into one considered sentence",
+            "why": "Shows they were read without adding assumptions."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "PM by day"
+          },
+          {
+            "quote": "Two cats"
+          },
+          {
+            "quote": "Based in Shanghai"
+          }
+        ]
+      },
+      {
+        "style": "question",
+        "text": "You mentioned two cats, including Bean—what’s the other one’s name?",
+        "changes": [
+          {
+            "what": "Asked one easy-to-answer question",
+            "why": "It follows directly from the cat detail in the profile."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "Two cats"
+          },
+          {
+            "quote": "one named Bean"
+          }
+        ]
+      }
+    ]
+  }
+}

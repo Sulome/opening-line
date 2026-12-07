@@ -1,0 +1,657 @@
+/* 开场白助手 · 页面逻辑
+   三条硬规矩（规格 v1 / PRD v2 第 4 节）：
+   1 输出合约固定四个字段：style / text / changes / facts，style 只能是 casual | serious | question，三条各占一个。
+   2 facts 里每一句必须是用户粘贴原文里逐字出现的片段。对不上就是编的：剔除该条，剩不到两条整批重出。
+   3 界面语言 ≠ 输出语言。右上角切的是界面字；输出语言只跟「对方说什么语言」走。
+
+   接口：纯静态、无后端、无 key。
+   主路 GET https://text.pollinations.ai/<单行提示词>?model=openai
+   —— 提示词里绝不能带换行（%0A 会被路由判死回 404），所以统一压成单行。
+   备用 POST https://text.pollinations.ai/openai（system/user 分离，返回同一形状）。 */
+(function () {
+  'use strict';
+
+  var API_GET = 'https://text.pollinations.ai/';
+  var API_POST = 'https://text.pollinations.ai/openai';
+  var PROMPT_VER = 'opener-v1';
+  var TIMEOUT_MS = 45000;
+  var MIN_CHARS = 20;          /* 去掉所有空白后少于 20 个字符 → 资料不足 */
+  var STYLE_ORDER = ['casual', 'serious', 'question'];
+
+  var state = {
+    screen: 1,
+    profile: '',
+    target: 'en',
+    items: [],
+    source: 'live',
+    presetRecord: null,
+    busy: false,
+    removedCount: 0,
+    waiting: 0,
+    bannerKind: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function t(k) { return window.I18N.t(k); }
+  function oneLine(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function stripSpace(s) { return (s || '').replace(/\s/g, ''); }
+
+  /* ---------- 提示词：中英两版全文，页面可展开；发出去时压成单行 ---------- */
+  var PROMPTS = {
+    zh: [
+      '你帮人写社交软件上的开场白。用户会给你一段对方的自我介绍。',
+      '写三条中文开场白，分别对应三种风格：',
+      'casual 轻松一句，不超过 25 个字，像随口聊天；',
+      'serious 认真一点，不超过 45 个字，接住资料里他自己写过的事；',
+      'question 落在一个具体问题上，不超过 40 个字，好回答。',
+      '硬性要求：',
+      '1 只能使用资料里出现过的信息，不许补共同点、不许猜爱好、不许编地点和经历。',
+      '2 三条的风格必须真的不同，不能是同一句换皮。',
+      '3 不评价外貌、身体、收入、隐私。',
+      '4 不承诺见面、不要联系方式。',
+      '5 不替用户表达政治、宗教、性别立场，不用性暗示，不用过度亲密的称呼。',
+      '6 每条给 changes（1–3 条，写清这条改了什么、为什么），不许写「让语气更自然」这种空话。',
+      '7 每条给 facts（0–3 条），每条的 quote 必须是资料原文里逐字出现的一段，不许改动一个字、不许拼接。',
+      '8 资料太少写不出三条时，就只写能写的，并在第一条的 changes 里说明「资料太少」。宁平淡，不加戏。',
+      '只输出 JSON，不要解释，不要代码围栏。格式：',
+      '{"items":[{"style":"casual","text":"","changes":[{"what":"","why":""}],"facts":[{"quote":""}]}]}'
+    ].join(' '),
+    en: [
+      'You write opening lines for people on social apps. The user gives you someone\'s profile text.',
+      'Write three English openers, one per style:',
+      'casual: one light line, 15 words max, sounds like a throwaway remark;',
+      'serious: 25 words max, picks up something they actually wrote;',
+      'question: 22 words max, lands on one specific question that is easy to answer.',
+      'Hard rules:',
+      '1 Use only what is in the profile. Do not invent shared interests, hobbies, places or history.',
+      '2 The three must be genuinely different, not one line rewritten.',
+      '3 Never comment on looks, body, income or private details.',
+      '4 Do not promise to meet or ask for contact details.',
+      '5 Do not speak for the user on politics, religion or gender. No sexual innuendo, no over-familiar pet names.',
+      '6 Each item gets changes (1-3 entries: what changed, why). No filler like "sounds more natural".',
+      '7 Each item gets facts (0-3 entries). Every quote must appear verbatim in the profile — same words, no stitching.',
+      '8 If the profile is too thin for three, write only what you can and say "not enough to go on" in the first item\'s changes. Plain beats invented.',
+      'Output JSON only, no explanation, no code fence:',
+      '{"items":[{"style":"casual","text":"","changes":[{"what":"","why":""}],"facts":[{"quote":""}]}]}'
+    ].join(' ')
+  };
+
+  /* ---------- 资料不足判定：去空格后 20 字符 ---------- */
+  function tooShort(text) { return stripSpace(text).length < MIN_CHARS; }
+
+  /* ---------- 事实逐字校验 ---------- */
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function findQuote(quote, profile) {
+    var q = norm(quote);
+    if (!q) return -1;
+    var p = norm(profile);
+    if (p.indexOf(q) >= 0) return p.indexOf(q);
+    /* 弯引号差异不算改动内容，容错一次 */
+    var q2 = q.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    var p2 = p.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
+    return p2.indexOf(q2);
+  }
+
+  function screenFacts(it, profile) {
+    var kept = [], dropped = [];
+    var facts = Array.isArray(it.facts) ? it.facts : [];
+    for (var i = 0; i < facts.length; i++) {
+      var quote = facts[i] && facts[i].quote ? String(facts[i].quote) : '';
+      if (quote && findQuote(quote, profile) >= 0) kept.push({ quote: quote });
+      else if (quote) dropped.push({ quote: quote });
+    }
+    return { kept: kept, dropped: dropped };
+  }
+
+  /* ---------- 从返回体里取 JSON ---------- */
+  function extractJson(text) {
+    if (!text) return null;
+    var s = String(text).trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+    try { return JSON.parse(s); } catch (e) {}
+    var i = s.indexOf('{'), j = s.lastIndexOf('}');
+    if (i >= 0 && j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch (e2) {} }
+    return null;
+  }
+
+  /* 结构校验：不合格返回 null，绝不拿两条凑三条 */
+  function validateStructure(obj) {
+    if (!obj) return null;
+    var items = obj.items || obj.openers || obj.data;
+    if (!Array.isArray(items) || items.length !== 3) return null;
+    var seen = {}, out = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      var style = String(it.style || '').toLowerCase().trim();
+      var text = String(it.text || it.opener || '').trim();
+      if (STYLE_ORDER.indexOf(style) < 0 || seen[style] || !text) return null;
+      seen[style] = 1;
+      var raw = Array.isArray(it.changes) ? it.changes : (Array.isArray(it.changed) ? it.changed : []);
+      var cs = [];
+      for (var c = 0; c < raw.length && cs.length < 3; c++) {
+        var ch = raw[c] || {};
+        var what = String(ch.what || ch.change || '').trim();
+        var why = String(ch.why || ch.reason || '').trim();
+        if (what && why) cs.push({ what: what, why: why });
+      }
+      var rf = Array.isArray(it.facts) ? it.facts : [];
+      var fs = [];
+      for (var f = 0; f < rf.length && fs.length < 3; f++) {
+        var q = rf[f];
+        if (typeof q === 'string') q = { quote: q };
+        if (q && q.quote) fs.push({ quote: String(q.quote) });
+      }
+      out.push({ style: style, text: text, changes: cs, facts: fs });
+    }
+    return out.length === 3 ? out : null;
+  }
+
+  /* ---------- 拼单行提示词（GET 用） ---------- */
+  function buildGetPrompt(profile, targetLang) {
+    var lg = (targetLang === 'zh') ? 'zh' : 'en';
+    var body = (lg === 'zh')
+      ? '对方资料：' + profile + ' 请按上面的格式写三条中文开场白。'
+      : 'Profile: ' + profile + ' Write the three openers in English, in the format above.';
+    return oneLine(PROMPTS[lg] + ' ' + body);
+  }
+
+  function withTimeout(promiseFactory) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+    return promiseFactory(ctrl).then(function (v) {
+      clearTimeout(timer); return v;
+    }, function (e) {
+      clearTimeout(timer); return { ok: false, kind: 'network', err: String(e && e.message || e) };
+    });
+  }
+
+  function readWait(body, headers) {
+    var wait = 0;
+    try {
+      var j = JSON.parse(body);
+      wait = Number(j.retry_after || j.retryAfter || 0) || 0;
+      if (!wait && j.message) {
+        var m = String(j.message).match(/Retry after (\d+)/i);
+        if (m) wait = Number(m[1]);
+      }
+    } catch (e) {}
+    if (!wait && headers && headers.get) {
+      wait = Number(headers.get('retry-after') || 0) || 0;
+    }
+    return wait;
+  }
+
+  function parseResponse(status, body, headers) {
+    if (status === 402) return { ok: false, kind: 'ratelimit', wait: readWait(body, headers) };
+    if (status === 429) return { ok: false, kind: 'ratelimit', wait: readWait(body, headers) || 20 };
+    if (status < 200 || status >= 300) return { ok: false, kind: 'http', status: status };
+    var j = null;
+    try { j = JSON.parse(body); } catch (e) { return { ok: false, kind: 'shape' }; }
+    var content = j;
+    if (j && j.choices && j.choices[0]) {
+      var msg = j.choices[0].message || {};
+      content = msg.content || j.choices[0].text || '';
+    }
+    var items = validateStructure(extractJson(content));
+    if (!items) return { ok: false, kind: 'shape' };
+    return { ok: true, items: items };
+  }
+
+  function callGet(profile, targetLang) {
+    var prompt = buildGetPrompt(profile, targetLang);
+    var url = API_GET + encodeURIComponent(prompt) + '?model=openai';
+    return withTimeout(function (ctrl) {
+      return fetch(url, { method: 'GET', signal: ctrl ? ctrl.signal : undefined })
+        .then(function (res) {
+          return res.text().then(function (body) {
+            return parseResponse(res.status, body, res.headers);
+          });
+        });
+    });
+  }
+
+  function callPost(profile, targetLang) {
+    var lg = (targetLang === 'zh') ? 'zh' : 'en';
+    var body = {
+      model: 'openai',
+      messages: [
+        { role: 'system', content: PROMPTS[lg] },
+        { role: 'user', content: oneLine(((lg === 'zh') ? '对方资料：' : 'Profile: ') + profile + ((lg === 'zh') ? ' 请按上面的格式写三条中文开场白。' : ' Write the three openers in English, in the format above.')) }
+      ]
+    };
+    return withTimeout(function (ctrl) {
+      return fetch(API_POST, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.text().then(function (txt) { return parseResponse(res.status, txt, res.headers); });
+      });
+    });
+  }
+
+  /* 一次生成：GET 单行 → 形态/接口问题再试 POST；402 不重试，直接报限流 */
+  function fetchOnce(profile, targetLang) {
+    return callGet(profile, targetLang).then(function (r) {
+      if (r.ok) return r;
+      if (r.kind === 'ratelimit') return r;
+      return callPost(profile, targetLang);
+    });
+  }
+
+  function fetchWithFactCheck(profile, targetLang) {
+    return fetchOnce(profile, targetLang).then(function (r) {
+      if (!r.ok) return r;
+      var badItems = 0, keptAll = 0;
+      for (var i = 0; i < r.items.length; i++) {
+        var chk = screenFacts(r.items[i], profile);
+        r.items[i].facts = chk.kept;
+        r.items[i].dropped = chk.dropped;
+        if (chk.dropped.length > 0) badItems++;
+        keptAll += chk.kept.length;
+      }
+      /* 三条里两条以上掺了原文没有的话 → 整批不算，重出一遍 */
+      if (badItems >= 2) return { ok: false, kind: 'fabricated' };
+      /* 剔完之后有卡片一条事实都不剩、且本来就给了事实 → 也算不合格，重出 */
+      for (var k = 0; k < r.items.length; k++) {
+        if (r.items[k].dropped.length > 0 && r.items[k].facts.length === 0) {
+          return { ok: false, kind: 'fabricated' };
+        }
+      }
+      return r;
+    }).then(function (r) {
+      if (r.ok !== false || r.kind !== 'fabricated') return r;
+      return fetchOnce(profile, targetLang).then(function (r2) {
+        if (!r2.ok) return r2;
+        for (var i = 0; i < r2.items.length; i++) {
+          var chk = screenFacts(r2.items[i], profile);
+          r2.items[i].facts = chk.kept;
+          r2.items[i].dropped = chk.dropped;
+        }
+        return r2;
+      });
+    });
+  }
+
+  /* ---------- 预录（兜底） ---------- */
+  function pickPresetRecord() {
+    var recs = window.DATA.RECORDS || {};
+    var prof = norm(state.profile);
+    var k, list = [];
+    for (k in recs) if (recs[k]) list.push(recs[k]);
+
+    /* 1 资料跟某条预录一字不差 → 直接用那条，出的是对这份资料的真实输出 */
+    if (prof) {
+      for (var i = 0; i < list.length; i++) {
+        if (norm(list[i].profile) === prof) return list[i];
+      }
+    }
+    /* 2 否则按资料本身是中文还是英文挑，不跟输出语言走 */
+    var zhChars = (state.profile.match(/[\u4e00-\u9fa5]/g) || []).length;
+    var latin = (state.profile.match(/[A-Za-z]/g) || []).length;
+    var wantLang = (zhChars > latin) ? 'zh' : 'en';
+    for (var j = 0; j < list.length; j++) if (list[j].lang === wantLang) return list[j];
+    /* 3 还不行就按输出语言 */
+    for (var m = 0; m < list.length; m++) if (list[m].lang === state.target) return list[m];
+    return list[0] || null;
+  }
+
+  function presetItems() {
+    var rec = state.presetRecord || pickPresetRecord();
+    state.presetRecord = rec;
+    if (!rec) return [];
+    var items = JSON.parse(JSON.stringify(rec.items || []));
+    var prof = rec.profile || state.profile;
+    for (var i = 0; i < items.length; i++) {
+      var chk = screenFacts(items[i], prof);
+      items[i].facts = chk.kept;
+      items[i].dropped = [];
+      items[i].changes = items[i].changes || [];
+    }
+    return items;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function setScreen(n) {
+    state.screen = n;
+    var secs = document.querySelectorAll('.screen');
+    for (var i = 0; i < secs.length; i++) {
+      secs[i].classList.toggle('is-on', Number(secs[i].getAttribute('data-screen')) === n);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showBanner(kind) {
+    var b = $('banner');
+    state.bannerKind = kind || null;
+    if (!kind) { b.hidden = true; b.textContent = ''; return; }
+    b.hidden = false;
+    b.textContent = t(kind === 'quota' ? 'banner.quota' : 'banner.preset');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function metaLine(kind, rec) {
+    if (kind === 'preset' && rec && rec.runAt) {
+      var d = new Date(rec.runAt);
+      var stamp = isNaN(d.getTime()) ? '' : d.toLocaleString();
+      return t('meta.replay') + (stamp ? ' · ' + stamp : '') + (rec.model ? ' · ' + rec.model : '');
+    }
+    return t('meta.live') + ' · ' + new Date().toLocaleString();
+  }
+
+  function renderCards(items, kind, rec) {
+    var box = $('cards');
+    box.innerHTML = '';
+    if (!items || !items.length) return;
+    items.sort(function (a, b) { return STYLE_ORDER.indexOf(a.style) - STYLE_ORDER.indexOf(b.style); });
+    var lang = window.I18N.get();
+
+    for (var i = 0; i < items.length; i++) {
+      (function (it, idx) {
+        var sm = window.DATA.STYLES[idx] || window.DATA.STYLES[0];
+        var card = document.createElement('article');
+        card.className = 'card';
+
+        var head = document.createElement('div');
+        head.className = 'card-head';
+        head.innerHTML = '<span class="tag">' + esc(t(sm.key)) + '</span>' +
+          '<span class="meta">' + esc(metaLine(kind, rec)) + '</span>';
+        card.appendChild(head);
+
+        var body = document.createElement('p');
+        body.className = 'card-text';
+        body.textContent = it.text;
+        card.appendChild(body);
+
+        if (sm.note) {
+          var why = document.createElement('p');
+          why.className = 'card-why';
+          why.textContent = sm.note[lang] || sm.note.zh;
+          card.appendChild(why);
+        }
+
+        var det = document.createElement('details');
+        det.className = 'card-diff';
+        var sum = document.createElement('summary');
+        sum.textContent = t('diff.title');
+        det.appendChild(sum);
+        if (it.changes && it.changes.length) {
+          var ul = document.createElement('ul');
+          for (var c = 0; c < it.changes.length; c++) {
+            var li = document.createElement('li');
+            li.innerHTML = '<b>' + esc(it.changes[c].what) + '</b>' + esc(it.changes[c].why);
+            ul.appendChild(li);
+          }
+          det.appendChild(ul);
+        }
+        card.appendChild(det);
+
+        if (it.facts && it.facts.length) {
+          var fd = document.createElement('details');
+          fd.className = 'card-facts';
+          var fs = document.createElement('summary');
+          fs.textContent = t('facts.title') + ' · ' + it.facts.length;
+          fd.appendChild(fs);
+          var ful = document.createElement('ul');
+          for (var f = 0; f < it.facts.length; f++) {
+            var fli = document.createElement('li');
+            fli.innerHTML = '<q>' + esc(it.facts[f].quote) + '</q>';
+            ful.appendChild(fli);
+          }
+          fd.appendChild(ful);
+          card.appendChild(fd);
+        } else {
+          var fnone = document.createElement('p');
+          fnone.className = 'card-facts-none';
+          fnone.textContent = t('facts.none');
+          card.appendChild(fnone);
+        }
+
+        var btn = document.createElement('button');
+        btn.className = 'btn btn-pick';
+        btn.type = 'button';
+        btn.textContent = t('btn.pick');
+        btn.addEventListener('click', function () { pick(idx); });
+        card.appendChild(btn);
+
+        box.appendChild(card);
+      })(items[i], i);
+    }
+    $('resultNote').hidden = !(state.removedCount > 0);
+    if (state.removedCount > 0) $('resultNote').textContent = t('note.removed');
+  }
+
+  /* ---------- 主流程 ---------- */
+  function setGoBusy(busy, label) {
+    var b = $('goBtn');
+    b.disabled = busy;
+    b.textContent = busy ? t('busy.generating') : (label || t('s1.go'));
+  }
+
+  function startGenerate() {
+    if (state.busy) return;
+    var profile = String($('profile').value || '').replace(/\r/g, '').trim();
+    state.profile = profile;
+    state.removedCount = 0;
+    state.items = [];
+    $('errorBox').hidden = true;
+    showBanner(null);
+
+    if (tooShort(profile)) {
+      $('shortHint').hidden = false;
+      $('shortHint').textContent = t('err.tooShort');
+      $('profile').focus();
+      return;
+    }
+    $('shortHint').hidden = true;
+
+    state.busy = true;
+    setGoBusy(true);
+    setScreen(2);
+    $('cards').innerHTML = '<p class="skeleton">' + esc(t('busy.generating')) + '</p>';
+
+    fetchWithFactCheck(profile, state.target).then(function (r) {
+      state.busy = false;
+      setGoBusy(false);
+
+      if (r.ok) {
+        state.items = r.items;
+        state.source = 'live';
+        var removed = 0;
+        for (var i = 0; i < r.items.length; i++) removed += (r.items[i].dropped || []).length;
+        state.removedCount = removed;
+        showBanner(null);
+        renderCards(r.items, 'live', null);
+        return;
+      }
+      if (r.kind === 'ratelimit') { waitThenRetry(r.wait || 0); return; }
+      fallbackPreset('preset');
+    });
+  }
+
+  function fallbackPreset(bannerKind) {
+    showBanner(bannerKind);
+    state.source = 'preset';
+    state.presetRecord = pickPresetRecord();
+    state.items = presetItems();
+    renderCards(state.items, 'preset', state.presetRecord);
+    var showErr = (bannerKind === 'preset');
+    $('errorBox').hidden = !showErr;
+    if (showErr) {
+      $('errorTitle').textContent = t('err.title');
+      $('errorBody').textContent = t('err.body');
+    }
+  }
+
+  /* 402/429：按服务给的秒数倒计时，到点重试一次；仍不行退预录并写明额度用完 */
+  function waitThenRetry(seconds) {
+    var n = Math.max(1, Math.min(90, Number(seconds) || 20));
+    state.waiting = n;
+    function tick() {
+      if (state.waiting <= 0) {
+        fetchWithFactCheck(state.profile, state.target).then(function (r) {
+          if (r.ok) {
+            state.items = r.items;
+            state.source = 'live';
+            var removed = 0;
+            for (var i = 0; i < r.items.length; i++) removed += (r.items[i].dropped || []).length;
+            state.removedCount = removed;
+            showBanner(null);
+            renderCards(r.items, 'live', null);
+            return;
+          }
+          fallbackPreset('quota');
+        });
+        return;
+      }
+      $('cards').innerHTML = '<p class="skeleton">' + esc(t('busy.wait').replace('{n}', String(state.waiting))) + '</p>';
+      state.waiting--;
+      setTimeout(tick, 1000);
+    }
+    tick();
+  }
+
+  /* ---------- 复制 ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { legacyCopy(text); });
+    }
+    legacyCopy(text);
+    return Promise.resolve();
+  }
+
+  function pick(idx) {
+    var it = state.items[idx];
+    if (!it) return;
+    Promise.resolve(copyText(it.text)).then(function () {
+      $('finalText').textContent = it.text;
+      var why = $('finalWhy');
+      why.innerHTML = '';
+      if (it.changes && it.changes.length) {
+        for (var i = 0; i < it.changes.length; i++) {
+          var p = document.createElement('p');
+          p.innerHTML = '<b>' + esc(it.changes[i].what) + '</b> ' + esc(it.changes[i].why);
+          why.appendChild(p);
+        }
+      }
+      setScreen(3);
+    });
+  }
+
+  /* ---------- 示例与开关 ---------- */
+  function renderSamples() {
+    var box = $('samples');
+    box.innerHTML = '';
+    var lang = window.I18N.get();
+    for (var i = 0; i < window.DATA.SAMPLES.length; i++) {
+      (function (s) {
+        var b = document.createElement('button');
+        b.className = 'chip';
+        b.type = 'button';
+        b.innerHTML = '<b>' + esc(s.name[lang] || s.name.zh) + '</b><span>' + esc(s.label[lang] || s.label.zh) + '</span>';
+        b.addEventListener('click', function () {
+          $('profile').value = s.profile;
+          $('shortHint').hidden = true;
+          setTarget(s.target);
+          startGenerate();
+        });
+        box.appendChild(b);
+      })(window.DATA.SAMPLES[i]);
+    }
+  }
+
+  function setTarget(lang) {
+    state.target = (lang === 'zh') ? 'zh' : 'en';
+    var btns = document.querySelectorAll('[data-target]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-on', btns[i].getAttribute('data-target') === state.target);
+    }
+  }
+
+  function renderLangSwitch() {
+    var btns = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-on', btns[i].getAttribute('data-lang') === window.I18N.get());
+    }
+  }
+
+  function wire() {
+    $('goBtn').addEventListener('click', startGenerate);
+    $('backBtn').addEventListener('click', function () { setScreen(1); });
+    $('retryBtn').addEventListener('click', function () { startGenerate(); });
+    $('againBtn').addEventListener('click', function () { setScreen(1); });
+    $('copyAllBtn').addEventListener('click', function () {
+      var all = state.items.map(function (x) { return x.text; }).join('\n');
+      copyText(all);
+    });
+    var lb = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < lb.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () { window.I18N.set(b.getAttribute('data-lang')); });
+      })(lb[i]);
+    }
+    var tb = document.querySelectorAll('[data-target]');
+    for (var j = 0; j < tb.length; j++) {
+      (function (b) {
+        b.addEventListener('click', function () { setTarget(b.getAttribute('data-target')); });
+      })(tb[j]);
+    }
+    var pb = document.querySelector('.prompt-block');
+    if (pb) {
+      pb.addEventListener('toggle', function () {
+        if (!pb.open) return;
+        var lg = window.I18N.get();
+        var txt = PROMPTS[lg] || PROMPTS.zh;
+        $('promptText').textContent = txt;
+        $('promptVer').textContent = PROMPT_VER + ' · ' + txt.length + ' ' + t('prompt.len');
+      });
+    }
+  }
+
+  window.APP = {
+    onLangChange: function () {
+      window.I18N.apply();
+      renderSamples();
+      renderLangSwitch();
+      if (state.bannerKind) showBanner(state.bannerKind);
+      if (!$('errorBox').hidden) {
+        $('errorTitle').textContent = t('err.title');
+        $('errorBody').textContent = t('err.body');
+      }
+      if (state.items && state.items.length && state.screen === 2) {
+        renderCards(state.items, state.source, state.source === 'preset' ? state.presetRecord : null);
+      }
+      var pb = document.querySelector('.prompt-block');
+      if (pb && pb.open) {
+        var lg = window.I18N.get();
+        var txt = PROMPTS[lg] || PROMPTS.zh;
+        $('promptText').textContent = txt;
+        $('promptVer').textContent = PROMPT_VER + ' · ' + txt.length + ' ' + t('prompt.len');
+      }
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    window.I18N.apply();
+    renderLangSwitch();
+    renderSamples();
+    setTarget('en');
+    wire();
+    state.presetRecord = pickPresetRecord();
+    showBanner(null);
+  });
+})();

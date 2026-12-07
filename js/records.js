@@ -1,0 +1,278 @@
+/* 预录输出：由 records/*.json 的原始返回机械导出，未手改一个字。 */
+window.RECORDS = {
+ "C2": {
+  "lang": "zh",
+  "profile": "产品经理，做电商的。喜欢猫，一只叫豆豆。上海。",
+  "runAt": "2026-12-07T17:34:13.011Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 8475,
+  "items": [
+   {
+    "style": "casual",
+    "text": "豆豆这个名字挺可爱的。",
+    "changes": [
+     {
+      "what": "用对方提到的猫名做开场",
+      "why": "资料中提到猫叫豆豆"
+     },
+     {
+      "what": "写成一句短陈述",
+      "why": "让语气像随口聊天"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "一只叫豆豆"
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "看到你是做电商的产品经理，也喜欢猫。",
+    "changes": [
+     {
+      "what": "提及对方的职业和兴趣",
+      "why": "表明看过资料里的具体内容"
+     },
+     {
+      "what": "用陈述句代替寒暄",
+      "why": "简洁交代开场缘由"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "产品经理，做电商的。"
+     },
+     {
+      "quote": "喜欢猫"
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "你喜欢猫，是更喜欢活泼的还是安静的？",
+    "changes": [
+     {
+      "what": "围绕对方提到的兴趣提问",
+      "why": "问题容易用偏好作答"
+     },
+     {
+      "what": "采用二选一问法",
+      "why": "让回复不需要展开太多"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "喜欢猫"
+     }
+    ]
+   }
+  ]
+ },
+ "C5": {
+  "lang": "zh",
+  "profile": "全职妈妈，两个孩子。喜欢看纪录片，最近在学插花。希望认识能聊得来的朋友。",
+  "runAt": "2026-12-07T17:36:03.434Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 9367,
+  "items": [
+   {
+    "style": "casual",
+    "text": "最近在学插花呀，进展怎么样？",
+    "changes": [
+     {
+      "what": "用“最近在学插花”作为开头",
+      "why": "对应资料中的兴趣，避免加入其他个人信息"
+     },
+     {
+      "what": "用简短问句收尾",
+      "why": "让对方可以直接聊聊学习进展"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "最近在学插花"
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "看到你喜欢看纪录片，也希望认识聊得来的朋友。你通常喜欢聊哪些话题？",
+    "changes": [
+     {
+      "what": "提到纪录片和交友期待",
+      "why": "表明开场白参考了对方资料中的两处内容"
+     },
+     {
+      "what": "用开放式问题结尾",
+      "why": "给对方空间选择愿意聊的话题"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "喜欢看纪录片"
+     },
+     {
+      "quote": "希望认识能聊得来的朋友"
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "你最近在学插花，最喜欢哪种花？",
+    "changes": [
+     {
+      "what": "围绕插花提出一个具体问题",
+      "why": "问题容易回答，也与资料中的兴趣直接相关"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "最近在学插花"
+     }
+    ]
+   }
+  ]
+ },
+ "E2": {
+  "lang": "en",
+  "profile": "PM by day. Two cats, one named Bean. Based in Shanghai.",
+  "runAt": "2026-12-07T17:35:08.065Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 9046,
+  "items": [
+   {
+    "style": "casual",
+    "text": "PM by day, Bean by name—great profile detail.",
+    "changes": [
+     {
+      "what": "Kept it to one light line",
+      "why": "Matches the brief for a casual opener."
+     },
+     {
+      "what": "Picked out the cat’s name",
+      "why": "Uses a specific detail from the profile."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "PM by day"
+     },
+     {
+      "quote": "one named Bean"
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "Your profile gives a concise snapshot: PM by day, two cats, and based in Shanghai.",
+    "changes": [
+     {
+      "what": "Turned the profile details into one considered sentence",
+      "why": "Shows they were read without adding assumptions."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "PM by day"
+     },
+     {
+      "quote": "Two cats"
+     },
+     {
+      "quote": "Based in Shanghai"
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "You mentioned two cats, including Bean—what’s the other one’s name?",
+    "changes": [
+     {
+      "what": "Asked one easy-to-answer question",
+      "why": "It follows directly from the cat detail in the profile."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Two cats"
+     },
+     {
+      "quote": "one named Bean"
+     }
+    ]
+   }
+  ]
+ },
+ "E5": {
+  "lang": "en",
+  "profile": "Full-time mom of two. Documentaries and, lately, flower arranging. Here for good conversation.",
+  "runAt": "2026-12-07T17:37:08.534Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 19098,
+  "items": [
+   {
+    "style": "casual",
+    "text": "Documentaries and flower arranging—nice mix.",
+    "changes": [
+     {
+      "what": "Used a short observation",
+      "why": "Keeps the opener light and draws on two profile interests."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Documentaries"
+     },
+     {
+      "quote": "flower arranging"
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "I noticed you’re into documentaries and have lately taken up flower arranging. What makes a conversation good for you?",
+    "changes": [
+     {
+      "what": "Connected two profile details",
+      "why": "Shows attention to both a longstanding interest and a recent one."
+     },
+     {
+      "what": "Added a profile-based question",
+      "why": "Invites them to expand on what they said they’re here for."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Documentaries"
+     },
+     {
+      "quote": "lately, flower arranging"
+     },
+     {
+      "quote": "Here for good conversation"
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "You mentioned flower arranging lately—what do you like arranging most?",
+    "changes": [
+     {
+      "what": "Focused on the recent interest",
+      "why": "Makes the question specific and easy to answer."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "lately, flower arranging"
+     }
+    ]
+   }
+  ]
+ }
+};

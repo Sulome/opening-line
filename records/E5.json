@@ -1,0 +1,71 @@
+{
+  "id": "E5",
+  "lang": "en",
+  "profile": "Full-time mom of two. Documentaries and, lately, flower arranging. Here for good conversation.",
+  "runAt": "2026-12-07T17:37:08.534Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 19098,
+  "raw": {
+    "items": [
+      {
+        "style": "casual",
+        "text": "Documentaries and flower arranging—nice mix.",
+        "changes": [
+          {
+            "what": "Used a short observation",
+            "why": "Keeps the opener light and draws on two profile interests."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "Documentaries"
+          },
+          {
+            "quote": "flower arranging"
+          }
+        ]
+      },
+      {
+        "style": "serious",
+        "text": "I noticed you’re into documentaries and have lately taken up flower arranging. What makes a conversation good for you?",
+        "changes": [
+          {
+            "what": "Connected two profile details",
+            "why": "Shows attention to both a longstanding interest and a recent one."
+          },
+          {
+            "what": "Added a profile-based question",
+            "why": "Invites them to expand on what they said they’re here for."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "Documentaries"
+          },
+          {
+            "quote": "lately, flower arranging"
+          },
+          {
+            "quote": "Here for good conversation"
+          }
+        ]
+      },
+      {
+        "style": "question",
+        "text": "You mentioned flower arranging lately—what do you like arranging most?",
+        "changes": [
+          {
+            "what": "Focused on the recent interest",
+            "why": "Makes the question specific and easy to answer."
+          }
+        ],
+        "facts": [
+          {
+            "quote": "lately, flower arranging"
+          }
+        ]
+      }
+    ]
+  }
+}

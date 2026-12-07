@@ -1,0 +1,138 @@
+/* 界面语言字典。界面语言 ≠ 输出语言：这里的 key 只换界面上的字，不碰输出语言。 */
+window.I18N = (function () {
+  var DICT = {
+    zh: {
+      "app.title": "开场白助手",
+      "app.brand": "开场白助手",
+      "ui.lang": "界面语言",
+      "nav.prd": "这份产品是怎么想的",
+
+      "s1.title": "对方是谁",
+      "s1.hint": "把他主页上的自我介绍粘进来，或者直接挑一个下面的例子。",
+      "s1.ph": "例如：产品经理，做电商的。喜欢猫，一只叫豆豆。上海。",
+      "s1.target": "开场白写成哪种语言",
+      "s1.samples": "挑个例子试试",
+      "s1.go": "写三条开场白",
+
+      "s2.title": "挑一条发出去",
+      "s2.back": "换个人",
+      "s2.copyAll": "三条都复制",
+
+      "s3.title": "复制好了，去发吧",
+      "s3.whyTitle": "这条是按什么写的",
+      "s3.again": "再来一次",
+
+      "err.title": "现在连不上模型",
+      "err.body": "生成服务这会儿没通。下面的例子里还能看到之前跑好的几条。",
+
+      "foot.notice": "个人作品演示页。示例里的开场白跑完后原样存着，标了生成时间和模型。",
+
+      "tag.style1": "轻松一句",
+      "tag.style2": "认真一点",
+      "tag.style3": "带个问题",
+      "meta.live": "刚生成",
+      "meta.replay": "之前跑好的",
+      "why.lead": "三条不是随便换皮，是三种不同写法：",
+      "btn.pick": "用这条",
+      "diff.title": "改了什么",
+      "busy.generating": "正在写…",
+
+      "err.tooShort": "资料太少，给我一句对方写的自我介绍就行。",
+      "busy.wait": "还要等 {n} 秒",
+      "btn.retry": "再试一次",
+      "note.removed": "有一条没用上：它写了资料里没有的事。",
+      "note.redo": "这批不算，重新写一遍。",
+      "banner.preset": "这是预置示例，不是刚生成的。",
+      "banner.quota": "今天额度用完了，下面是预置示例。",
+      "facts.title": "用到的事实",
+      "facts.missing": "资料里找不到这句",
+      "facts.none": "这条没有引用资料里的原话，只是改写说法。",
+      "prompt.open": "看实际发给模型的话",
+      "prompt.len": "字"
+    },
+    en: {
+      "app.title": "Opening Line Helper",
+      "app.brand": "Opening Line Helper",
+      "ui.lang": "Language",
+      "nav.prd": "How this was built",
+
+      "s1.title": "Who are you writing to?",
+      "s1.hint": "Paste their bio, or start with one of the examples below.",
+      "s1.ph": "e.g. PM by day. Two cats, one named Bean. Based in Shanghai.",
+      "s1.target": "Openers in",
+      "s1.samples": "Try an example",
+      "s1.go": "Write three openers",
+
+      "s2.title": "Pick one and send it",
+      "s2.back": "Someone else",
+      "s2.copyAll": "Copy all three",
+
+      "s3.title": "Copied. Go send it.",
+      "s3.whyTitle": "What this one is doing",
+      "s3.again": "One more time",
+
+      "err.title": "Can't reach the model right now",
+      "err.body": "The generation service is down. The examples below still have a few runs from earlier.",
+
+      "foot.notice": "A personal-project demo. The sample openers were saved as they came out, stamped with the time and model.",
+
+      "tag.style1": "Light and easy",
+      "tag.style2": "A little more sincere",
+      "tag.style3": "Ends on a question",
+      "meta.live": "just written",
+      "meta.replay": "from an earlier run",
+      "why.lead": "Three different approaches, not three rewrites of one:",
+      "btn.pick": "Use this one",
+      "diff.title": "What changed",
+      "busy.generating": "Writing…",
+
+      "err.tooShort": "Not much to go on. Paste a line or two of their bio.",
+      "busy.wait": "{n}s to go",
+      "btn.retry": "Try once more",
+      "note.removed": "One draft didn't make it — it contained something not in the profile.",
+      "note.redo": "That batch didn't hold up. Writing them again.",
+      "banner.preset": "A saved example, not something just generated.",
+      "banner.quota": "Daily limit reached. The cards below are saved examples.",
+      "facts.title": "What it drew on",
+      "facts.missing": "not found in the profile",
+      "facts.none": "No line from the profile is quoted here — this one only changes the wording.",
+      "prompt.open": "See what actually goes to the model",
+      "prompt.len": "chars"
+    }
+  };
+
+  var KEY = 'olh.lang';
+  var lang = 'zh';
+  try { var s = localStorage.getItem(KEY); if (s === 'zh' || s === 'en') lang = s; } catch (e) {}
+
+  function t(k) {
+    var d = DICT[lang] || DICT.zh;
+    return (k in d) ? d[k] : (DICT.zh[k] || k);
+  }
+
+  function apply() {
+    document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : 'en';
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute('data-i18n');
+      if (k) nodes[i].textContent = t(k);
+    }
+    var phs = document.querySelectorAll('[data-i18n-ph]');
+    for (var j = 0; j < phs.length; j++) {
+      var p = phs[j].getAttribute('data-i18n-ph');
+      if (p) phs[j].setAttribute('placeholder', t(p));
+    }
+  }
+
+  function set(next) {
+    lang = (next === 'en') ? 'en' : 'zh';
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    apply();
+    if (window.APP && window.APP.onLangChange) window.APP.onLangChange();
+  }
+
+  return {
+    t: t, apply: apply, set: set,
+    get: function () { return lang; }
+  };
+})();
