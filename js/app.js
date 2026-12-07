@@ -561,7 +561,21 @@
   function fallbackPreset(bannerKind) {
     showBanner(bannerKind);
     state.source = 'preset';
-    state.presetRecord = pickPresetRecord();
+    var rec = pickPresetRecord();
+    /* 预录是拿别人资料跑的，资料对不上就绝不冒充「给你的结果」 */
+    var sameProfile = !!(rec && norm(rec.profile) === norm(state.profile));
+    state.presetRecord = rec;
+    if (!sameProfile) {
+      state.items = [];
+      showBanner(null); /* 没有对应预录，就不该挂「下面是示例」那类横幅 */
+      $('cards').innerHTML = '<p class="skeleton">' + esc(t('preset.noMatch')) + '</p>';
+      $('errorBox').hidden = false;
+      var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
+      if (k2 === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
+      else if (k2 === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+      else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
+      return;
+    }
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
     var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated');
