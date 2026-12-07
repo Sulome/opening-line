@@ -41,9 +41,9 @@
     zh: [
       '你帮人写社交软件上的开场白。用户会给你一段对方的自我介绍。',
       '写三条中文开场白，分别对应三种风格：',
-      'casual 轻松一句，不超过 25 个字，像随口聊天；',
-      'serious 认真一点，不超过 45 个字，接住资料里他自己写过的事；',
-      'question 落在一个具体问题上，不超过 40 个字，好回答。',
+      'casual 轻松一句，不超过 25 个字，像随口聊天，必须是一句陈述，不许是问句、结尾不许有问号；',
+      'serious 认真一点，不超过 45 个字，接住资料里他自己写过的事，也必须是陈述，不许是问句、结尾不许有问号；',
+      'question 落在一个具体问题上，不超过 40 个字，好回答，这一条必须是问句、结尾要有问号。',
       '硬性要求：',
       '1 只能使用资料里出现过的信息，不许补共同点、不许猜爱好、不许编地点和经历。',
       '2 三条的风格必须真的不同，不能是同一句换皮。',
@@ -59,9 +59,9 @@
     en: [
       'You write opening lines for people on social apps. The user gives you someone\'s profile text.',
       'Write three English openers, one per style:',
-      'casual: one light line, 15 words max, sounds like a throwaway remark;',
-      'serious: 25 words max, picks up something they actually wrote;',
-      'question: 22 words max, lands on one specific question that is easy to answer.',
+      'casual: one light line, 15 words max, sounds like a throwaway remark — a statement, never a question, no question mark;',
+      'serious: 25 words max, picks up something they actually wrote — also a statement, never a question, no question mark;',
+      'question: 22 words max, lands on one specific question that is easy to answer — this one must be a question, ending with a question mark.',
       'Hard rules:',
       '1 Use only what is in the profile. Do not invent shared interests, hobbies, places or history.',
       '2 The three must be genuinely different, not one line rewritten.',
@@ -74,6 +74,12 @@
       'Output JSON only, no explanation, no code fence:',
       '{"items":[{"style":"casual","text":"","changes":[{"what":"","why":""}],"facts":[{"quote":""}]}]}'
     ].join(' ')
+  };
+
+  /* 模型没守住三档风格时的第二次提示：只说违规点，不重讲全套规则 */
+  var CORRECTIVE = {
+    zh: '重写一遍。上一版没有守住三种风格：casual 必须是陈述句、结尾不许有问号；serious 也必须是陈述句、结尾不许有问号；只有 question 这一条是问句、结尾要有问号。别的规则不变，只输出 JSON。',
+    en: 'Rewrite. The previous answer broke the style rules: casual must be a statement with no question mark; serious must also be a statement with no question mark; only the question line may ask, and it must end with a question mark. Every other rule stays. Output JSON only.'
   };
 
   /* ---------- 资料不足判定：去空格后 20 字符 ---------- */
@@ -124,6 +130,10 @@
       var style = String(it.style || '').toLowerCase().trim();
       var text = String(it.text || it.opener || '').trim();
       if (STYLE_ORDER.indexOf(style) < 0 || seen[style] || !text) return null;
+      /* 三档必须真的分得开：casual/serious 不许是问句，question 必须问 */
+      var endsQ = /[?？]\s*$/.test(text);
+      if (style === 'question' && !endsQ) return null;
+      if (style !== 'question' && endsQ) return null;
       seen[style] = 1;
       var raw = Array.isArray(it.changes) ? it.changes : (Array.isArray(it.changed) ? it.changed : []);
       var cs = [];
@@ -146,12 +156,12 @@
   }
 
   /* ---------- 拼单行提示词（GET 用） ---------- */
-  function buildGetPrompt(profile, targetLang) {
+  function buildGetPrompt(profile, targetLang, extra) {
     var lg = (targetLang === 'zh') ? 'zh' : 'en';
     var body = (lg === 'zh')
       ? '对方资料：' + profile + ' 请按上面的格式写三条中文开场白。'
       : 'Profile: ' + profile + ' Write the three openers in English, in the format above.';
-    return oneLine(PROMPTS[lg] + ' ' + body);
+    return oneLine(PROMPTS[lg] + ' ' + body + (extra ? ' ' + extra : ''));
   }
 
   function withTimeout(promiseFactory) {
@@ -199,8 +209,8 @@
     return { ok: true, items: items };
   }
 
-  function callGet(profile, targetLang) {
-    var prompt = buildGetPrompt(profile, targetLang);
+  function callGet(profile, targetLang, extra) {
+    var prompt = buildGetPrompt(profile, targetLang, extra);
     var url = API_GET + encodeURIComponent(prompt) + '?model=openai';
     return withTimeout(function (ctrl) {
       return fetch(url, { method: 'GET', signal: ctrl ? ctrl.signal : undefined })
@@ -212,12 +222,12 @@
     });
   }
 
-  function callPost(profile, targetLang) {
+  function callPost(profile, targetLang, extra) {
     var lg = (targetLang === 'zh') ? 'zh' : 'en';
     var body = {
       model: 'openai',
       messages: [
-        { role: 'system', content: PROMPTS[lg] },
+        { role: 'system', content: PROMPTS[lg] + (extra ? ' ' + extra : '') },
         { role: 'user', content: oneLine(((lg === 'zh') ? '对方资料：' : 'Profile: ') + profile + ((lg === 'zh') ? ' 请按上面的格式写三条中文开场白。' : ' Write the three openers in English, in the format above.')) }
       ]
     };
@@ -234,16 +244,22 @@
   }
 
   /* 一次生成：GET 单行 → 形态/接口问题再试 POST；402 不重试，直接报限流 */
-  function fetchOnce(profile, targetLang) {
-    return callGet(profile, targetLang).then(function (r) {
+  function fetchOnce(profile, targetLang, extra) {
+    return callGet(profile, targetLang, extra).then(function (r) {
       if (r.ok) return r;
       if (r.kind === 'ratelimit') return r;
-      return callPost(profile, targetLang);
+      return callPost(profile, targetLang, extra);
     });
   }
 
   function fetchWithFactCheck(profile, targetLang) {
     return fetchOnce(profile, targetLang).then(function (r) {
+      /* 模型没守住三档风格：带纠正重问一次，再把「服务没通」和「没守规矩」分开 */
+      if (!r.ok && r.kind === 'shape') {
+        return fetchOnce(profile, targetLang, CORRECTIVE[(targetLang === 'zh') ? 'zh' : 'en']);
+      }
+      return r;
+    }).then(function (r) {
       if (!r.ok) return r;
       var badItems = 0, keptAll = 0;
       for (var i = 0; i < r.items.length; i++) {
@@ -477,6 +493,8 @@
         return;
       }
       if (r.kind === 'ratelimit') { waitThenRetry(r.wait || 0); return; }
+      /* 模型两次都没守住三档风格：这不是服务挂了，别让页面说假话 */
+      if (r.kind === 'shape') { fallbackPreset('shape'); return; }
       fallbackPreset('preset');
     });
   }
@@ -487,11 +505,12 @@
     state.presetRecord = pickPresetRecord();
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
-    var showErr = (bannerKind === 'preset');
+    var showErr = (bannerKind === 'preset' || bannerKind === 'shape');
     $('errorBox').hidden = !showErr;
     if (showErr) {
-      $('errorTitle').textContent = t('err.title');
-      $('errorBody').textContent = t('err.body');
+      var shape = (bannerKind === 'shape');
+      $('errorTitle').textContent = t(shape ? 'err.shapeTitle' : 'err.title');
+      $('errorBody').textContent = t(shape ? 'err.shapeBody' : 'err.body');
     }
   }
 
@@ -512,6 +531,7 @@
             renderCards(r.items, 'live', null);
             return;
           }
+          if (r.kind === 'shape') { fallbackPreset('shape'); return; }
           fallbackPreset('quota');
         });
         return;
