@@ -289,14 +289,21 @@
         r.items[i].facts = chk.kept;
         r.items[i].dropped = chk.dropped;
         r.items[i].selfClaim = scanSelfClaim(r.items[i].text);
-        if (r.items[i].selfClaim) badItems++;
+        /* 替用户编一段自己没有的经历/偏好，单条就算致命：这一句发出去就是撒谎 */
+        if (r.items[i].selfClaim) badItems += 2;
         if (chk.dropped.length > 0) badItems++;
-        /* 一条事实都没有 = 没有可核对的依据，同样算不合格 */
-        if (chk.kept.length === 0) badItems++;
+        /* 一条引用都没有 ≠ 编造：模型本来就允许不引用（casual 常常如此）。
+           真的算不合格只有两种：自己编了经历（selfClaim），或者引了却对不上原文（dropped）。 */
         keptAll += chk.kept.length;
       }
       /* 三条里两条以上掺了原文没有的话 → 整批不算，重出一遍 */
-      if (badItems >= 2) return { ok: false, kind: 'fabricated' };
+      var anyDropped = false, anySelf = false;
+      for (var q = 0; q < r.items.length; q++) {
+        if ((r.items[q].dropped || []).length > 0) anyDropped = true;
+        if (r.items[q].selfClaim) anySelf = true;
+      }
+      /* 编了自己的经历、或引了原文里没有的话：一条都不行，直接算编造 */
+      if (anySelf || anyDropped || badItems >= 2) return { ok: false, kind: 'fabricated' };
       /* 剔完之后有卡片一条事实都不剩、且本来就给了事实 → 也算不合格，重出 */
       for (var k = 0; k < r.items.length; k++) {
         if (r.items[k].dropped.length > 0 && r.items[k].facts.length === 0) {
@@ -313,11 +320,15 @@
           var chk = screenFacts(r2.items[i], profile);
           r2.items[i].facts = chk.kept;
           r2.items[i].dropped = chk.dropped;
-          if (chk.kept.length === 0) bad2++;
           r2.items[i].selfClaim = scanSelfClaim(r2.items[i].text);
-          if (r2.items[i].selfClaim) bad2++;
+          if (r2.items[i].selfClaim) bad2 += 2;
         }
-        if (bad2 >= 2) return { ok: false, kind: 'fabricated' };
+        var d2 = false, s2 = false;
+        for (var w = 0; w < r2.items.length; w++) {
+          if ((r2.items[w].dropped || []).length > 0) d2 = true;
+          if (r2.items[w].selfClaim) s2 = true;
+        }
+        if (d2 || s2 || bad2 >= 2) return { ok: false, kind: 'fabricated' };
         return r2;
       });
     });
@@ -541,6 +552,8 @@
       if (r.kind === 'ratelimit') { waitThenRetry(r.wait || 0); return; }
       /* 模型两次都没守住三档风格：这不是服务挂了，别让页面说假话 */
       if (r.kind === 'shape') { fallbackPreset('shape'); return; }
+      /* 引了资料里没有的原话：也不是服务挂了 */
+      if (r.kind === 'fabricated') { fallbackPreset('fabricated'); return; }
       fallbackPreset('preset');
     });
   }
@@ -551,12 +564,13 @@
     state.presetRecord = pickPresetRecord();
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
-    var showErr = (bannerKind === 'preset' || bannerKind === 'shape');
+    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated');
     $('errorBox').hidden = !showErr;
     if (showErr) {
-      var shape = (bannerKind === 'shape');
-      $('errorTitle').textContent = t(shape ? 'err.shapeTitle' : 'err.title');
-      $('errorBody').textContent = t(shape ? 'err.shapeBody' : 'err.body');
+      var key = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
+      if (key === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
+      else if (key === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+      else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
     }
   }
 
@@ -703,8 +717,10 @@
       renderLangSwitch();
       if (state.bannerKind) showBanner(state.bannerKind);
       if (!$('errorBox').hidden) {
-        $('errorTitle').textContent = t('err.title');
-        $('errorBody').textContent = t('err.body');
+        var bk = state.bannerKind;
+        if (bk === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
+        else if (bk === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+        else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
       }
       if (state.items && state.items.length && state.screen === 2) {
         renderCards(state.items, state.source, state.source === 'preset' ? state.presetRecord : null);

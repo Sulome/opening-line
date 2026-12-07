@@ -26,6 +26,8 @@ window.I18N = (function () {
       "err.body": "生成服务这会儿没通。下面的例子里还能看到之前跑好的几条。",
       "err.shapeTitle": "这次没按三种风格给",
       "err.shapeBody": "模型这次没守住「轻松、认真、提问」三种风格。再点一次生成就行，不用改资料。",
+      "err.factsTitle": "这次有一条不能发",
+      "err.factsBody": "模型写的内容里，有一句在对方资料里找不到依据：要么替你编了一段经历，要么引的原话对不上。发出去就是替你说假话。再点一次生成就行。",
 
       "foot.notice": "个人作品演示页。示例里的开场白跑完后原样存着，标了生成时间和模型。",
 
@@ -78,6 +80,8 @@ window.I18N = (function () {
       "err.body": "The generation service is down. The examples below still have a few runs from earlier.",
       "err.shapeTitle": "The model didn't keep the three styles",
       "err.shapeBody": "This run didn't give one casual, one serious and one question line. Tap generate once more — nothing to change.",
+      "err.factsTitle": "One line can't be sent",
+      "err.factsBody": "One line isn't backed by what you pasted — either it invents an experience for you, or a quote doesn't match the text. Sending it would put words in your mouth. Tap generate once more.",
 
       "foot.notice": "A personal-project demo. The sample openers were saved as they came out, stamped with the time and model.",
 
