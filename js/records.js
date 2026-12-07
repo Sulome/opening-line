@@ -1,5 +1,60 @@
 /* 预录输出：由 records/*.json 的原始返回机械导出，未手改一个字。 */
 window.RECORDS = {
+ "C1": {
+  "lang": "zh",
+  "profile": "周末基本在爬山，最近在练做饭。不太会聊天，但很想认识人。",
+  "runAt": "2026-12-07T17:56:42Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 1105,
+  "items": [
+   {
+    "style": "casual",
+    "text": "最近在练做饭，进展怎么样？",
+    "changes": [
+     {
+      "what": "用做饭练习的近况开场",
+      "why": "资料里提到最近在练做饭，语气轻松直接"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "最近在练做饭"
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "你说不太会聊天，但很想认识人。愿意主动表达这点挺真诚的。",
+    "changes": [
+     {
+      "what": "回应他对聊天的顾虑和认识人的愿望",
+      "why": "接住资料中直接写出的想法，不额外推测"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "不太会聊天，但很想认识人"
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "周末爬山时，你通常会爬多久？",
+    "changes": [
+     {
+      "what": "把周末爬山转成具体问题",
+      "why": "问题直接对应资料里的周末安排，容易回答"
+     }
+    ],
+    "facts": [
+     {
+      "quote": "周末基本在爬山"
+     }
+    ]
+   }
+  ]
+ },
  "C2": {
   "lang": "zh",
   "profile": "产品经理，做电商的。喜欢猫，一只叫豆豆。上海。",
@@ -136,6 +191,61 @@ window.RECORDS = {
    }
   ]
  },
+ "E1": {
+  "lang": "en",
+  "profile": "Weekend hiker. Bad at small talk but trying. Currently learning to cook.",
+  "runAt": "2026-12-07T18:00:26Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 1612,
+  "items": [
+   {
+    "style": "casual",
+    "text": "Small talk is overrated anyway.",
+    "changes": [
+     {
+      "what": "Kept it brief and playful.",
+      "why": "It picks up their small-talk comment without adding personal details."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Bad at small talk but trying."
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "I like that you’re trying with small talk, even if it doesn’t come naturally.",
+    "changes": [
+     {
+      "what": "Made it more sincere.",
+      "why": "It responds directly to their effort."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Bad at small talk but trying."
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "What’s the latest thing you’ve tried cooking?",
+    "changes": [
+     {
+      "what": "Focused on one easy-to-answer question.",
+      "why": "It asks about something they’re currently learning."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Currently learning to cook."
+     }
+    ]
+   }
+  ]
+ },
  "E2": {
   "lang": "en",
   "profile": "PM by day. Two cats, one named Bean. Based in Shanghai.",
@@ -202,6 +312,61 @@ window.RECORDS = {
      },
      {
       "quote": "one named Bean"
+     }
+    ]
+   }
+  ]
+ },
+ "E4": {
+  "lang": "en",
+  "profile": "Looking for something serious. Six figures. Looks matter. I'm a catch.",
+  "runAt": "2026-12-07T18:01:26Z",
+  "model": "gpt-6-luna-classic",
+  "promptVer": "opener-v1",
+  "latencyMs": 11891,
+  "items": [
+   {
+    "style": "casual",
+    "text": "“I’m a catch” is a confident opener for a profile.",
+    "changes": [
+     {
+      "what": "Not enough to go on for three distinct, grounded openers.",
+      "why": "The profile is very brief, so I’ve only used what it states."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "I'm a catch."
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "You say you’re looking for something serious. What does that mean to you?",
+    "changes": [
+     {
+      "what": "Focused on the stated relationship goal.",
+      "why": "It invites clarification without assuming what you’re looking for."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Looking for something serious."
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "What does “six figures” mean to you in a relationship?",
+    "changes": [
+     {
+      "what": "Asked about one specific point in the profile.",
+      "why": "It’s a direct question about wording you chose."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Six figures."
      }
     ]
    }

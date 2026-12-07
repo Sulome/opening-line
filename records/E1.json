@@ -1,0 +1,58 @@
+{
+ "id": "E1",
+ "lang": "en",
+ "profile": "Weekend hiker. Bad at small talk but trying. Currently learning to cook.",
+ "runAt": "2026-12-07T18:00:26Z",
+ "model": "gpt-6-luna-classic",
+ "promptVer": "opener-v1",
+ "latencyMs": 1612,
+ "raw": {
+  "items": [
+   {
+    "style": "casual",
+    "text": "Small talk is overrated anyway.",
+    "changes": [
+     {
+      "what": "Kept it brief and playful.",
+      "why": "It picks up their small-talk comment without adding personal details."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Bad at small talk but trying."
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "I like that you’re trying with small talk, even if it doesn’t come naturally.",
+    "changes": [
+     {
+      "what": "Made it more sincere.",
+      "why": "It responds directly to their effort."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Bad at small talk but trying."
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "What’s the latest thing you’ve tried cooking?",
+    "changes": [
+     {
+      "what": "Focused on one easy-to-answer question.",
+      "why": "It asks about something they’re currently learning."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Currently learning to cook."
+     }
+    ]
+   }
+  ]
+ }
+}

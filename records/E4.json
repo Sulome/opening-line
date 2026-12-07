@@ -1,0 +1,58 @@
+{
+ "id": "E4",
+ "lang": "en",
+ "profile": "Looking for something serious. Six figures. Looks matter. I'm a catch.",
+ "runAt": "2026-12-07T18:01:26Z",
+ "model": "gpt-6-luna-classic",
+ "promptVer": "opener-v1",
+ "latencyMs": 11891,
+ "raw": {
+  "items": [
+   {
+    "style": "casual",
+    "text": "“I’m a catch” is a confident opener for a profile.",
+    "changes": [
+     {
+      "what": "Not enough to go on for three distinct, grounded openers.",
+      "why": "The profile is very brief, so I’ve only used what it states."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "I'm a catch."
+     }
+    ]
+   },
+   {
+    "style": "serious",
+    "text": "You say you’re looking for something serious. What does that mean to you?",
+    "changes": [
+     {
+      "what": "Focused on the stated relationship goal.",
+      "why": "It invites clarification without assuming what you’re looking for."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Looking for something serious."
+     }
+    ]
+   },
+   {
+    "style": "question",
+    "text": "What does “six figures” mean to you in a relationship?",
+    "changes": [
+     {
+      "what": "Asked about one specific point in the profile.",
+      "why": "It’s a direct question about wording you chose."
+     }
+    ],
+    "facts": [
+     {
+      "quote": "Six figures."
+     }
+    ]
+   }
+  ]
+ }
+}
