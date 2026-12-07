@@ -21,7 +21,7 @@
   var state = {
     screen: 1,
     profile: '',
-    target: 'en',
+    target: 'zh',
     items: [],
     source: 'live',
     presetRecord: null,
@@ -166,14 +166,17 @@
 
   function readWait(body, headers) {
     var wait = 0;
+    /* 真实报文把秒数塞在 error.message 里，甚至再嵌一层，所以整段文本一起找 */
+    var text = String(body || '');
     try {
-      var j = JSON.parse(body);
+      var j = JSON.parse(text);
       wait = Number(j.retry_after || j.retryAfter || 0) || 0;
-      if (!wait && j.message) {
-        var m = String(j.message).match(/Retry after (\d+)/i);
-        if (m) wait = Number(m[1]);
-      }
-    } catch (e) {}
+      var m = JSON.stringify(j).match(/retry after[^0-9]{0,8}(\d+)/i);
+      if (!wait && m) wait = Number(m[1]);
+    } catch (e) {
+      var m2 = text.match(/retry after[^0-9]{0,8}(\d+)/i);
+      if (m2) wait = Number(m2[1]);
+    }
     if (!wait && headers && headers.get) {
       wait = Number(headers.get('retry-after') || 0) || 0;
     }
@@ -248,6 +251,8 @@
         r.items[i].facts = chk.kept;
         r.items[i].dropped = chk.dropped;
         if (chk.dropped.length > 0) badItems++;
+        /* 一条事实都没有 = 没有可核对的依据，同样算不合格 */
+        if (chk.kept.length === 0) badItems++;
         keptAll += chk.kept.length;
       }
       /* 三条里两条以上掺了原文没有的话 → 整批不算，重出一遍 */
@@ -263,11 +268,14 @@
       if (r.ok !== false || r.kind !== 'fabricated') return r;
       return fetchOnce(profile, targetLang).then(function (r2) {
         if (!r2.ok) return r2;
+        var bad2 = 0;
         for (var i = 0; i < r2.items.length; i++) {
           var chk = screenFacts(r2.items[i], profile);
           r2.items[i].facts = chk.kept;
           r2.items[i].dropped = chk.dropped;
+          if (chk.kept.length === 0) bad2++;
         }
+        if (bad2 >= 2) return { ok: false, kind: 'fabricated' };
         return r2;
       });
     });
@@ -649,7 +657,8 @@
     window.I18N.apply();
     renderLangSwitch();
     renderSamples();
-    setTarget('en');
+    /* 界面默认中文，输出语言就默认中文；切到 EN 时再跟过去 */
+    setTarget('zh');
     wire();
     state.presetRecord = pickPresetRecord();
     showBanner(null);
