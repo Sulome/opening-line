@@ -598,14 +598,12 @@
     /* 预录是拿别人资料跑的，资料对不上就绝不冒充「给你的结果」 */
     var sameProfile = !!(rec && norm(rec.profile) === norm(state.profile));
     /* 横幅措辞要先知道对不对得上，否则会说「下面是按你这段资料跑好的结果」而下面是空的 */
-    state.bannerNoMatch = isQuota && !sameProfile;
-    /* 撞限流是「为什么没出结果」的关键，不能因为资料对不上预录就把它擦掉 */
-    showBanner(bannerKind);
     state.presetRecord = rec;
     if (!sameProfile) {
+      /* 没卡：只留错误框一句话。横幅、卡片区都不再复述，同一件事只说一遍 */
       state.items = [];
-      if (!isQuota) showBanner(null); /* 没有对应预录，就不该挂「下面是示例」那类横幅；限流那条要留着 */
-      $('cards').innerHTML = '<p class="skeleton">' + esc(t(isQuota ? 'preset.quotaNoMatch' : 'preset.noMatch')) + '</p>';
+      showBanner(null);
+      $('cards').innerHTML = '';
       $('errorBox').hidden = false;
       if (isQuota) { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); return; }
       var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
@@ -614,12 +612,14 @@
       else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.netNoCards'); }
       return;
     }
+    /* 有卡：横幅已经说清是预录还是限流，错误框不再弹（限流在这里尤其多余，重试早就走完了） */
+    state.bannerNoMatch = false;
+    showBanner(bannerKind);
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
-    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated' || isQuota);
+    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated');
     $('errorBox').hidden = !showErr;
     if (showErr) {
-      if (isQuota) { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); return; }
       var key = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
       if (key === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (key === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
