@@ -199,11 +199,18 @@
     var left = TOTAL_MS;
     if (genStart) left = Math.max(1000, TOTAL_MS - (Date.now() - genStart));
     var ms = Math.min(TIMEOUT_MS, left);
+    /* 掐到的是总预算而不是单次上限，说明这是最后一跳，不该再换接口重试 */
+    var capped = ms < TIMEOUT_MS;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
     return promiseFactory(ctrl).then(function (v) {
       clearTimeout(timer); return v;
     }, function (e) {
-      clearTimeout(timer); return { ok: false, kind: 'network', err: String(e && e.message || e) };
+      clearTimeout(timer);
+      /* 超时（不是立刻失败）说明对面连得上、只是慢：换 POST 也来不及，直接按「慢」收口。
+         只有 404/5xx 这类立刻回来的失败才值得换接口，那种情况走 kind:'http'，不会到这里。 */
+      var netErr = String(e && e.message || e);
+      var slow = capped || /abort/i.test(netErr);
+      return { ok: false, kind: slow ? 'timeout' : 'network', err: netErr };
     });
   }
 
@@ -276,12 +283,15 @@
     });
   }
 
-  /* 一次生成：GET 单行 → 形态/接口问题再试 POST；402 不重试，直接报限流 */
+  /* 一次生成：GET 单行 → 立刻回来的接口问题（4xx/5xx）再试 POST；402 不重试，超时不重试 */
   function fetchOnce(profile, targetLang, extra) {
     if (!genStart) genStart = Date.now();
     return callGet(profile, targetLang, extra).then(function (r) {
       if (r.ok) return r;
       if (r.kind === 'ratelimit') return r;
+      /* GET 慢到超时：对面连得上，只是这一跳已经吃掉大半预算，换 POST 也来不及，
+         只会让用户在 40 秒时被总闸掐掉、还不知道是慢。直接按「慢」收口。 */
+      if (r.kind === 'timeout') return r;
       return callPost(profile, targetLang, extra);
     });
   }
@@ -587,6 +597,8 @@
       if (r.kind === 'shape') { fallbackPreset('shape'); return; }
       /* 引了资料里没有的原话：也不是服务挂了 */
       if (r.kind === 'fabricated') { fallbackPreset('fabricated'); return; }
+      /* 接口连得上但不返回：等到上限，别再说成「连不上」 */
+      if (r.kind === 'timeout') { fallbackPreset('slow'); return; }
       fallbackPreset('preset');
     });
   }
@@ -606,9 +618,10 @@
       $('cards').innerHTML = '';
       $('errorBox').hidden = false;
       if (isQuota) { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); return; }
-      var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
+      var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : (bannerKind === 'slow' ? 'slow' : 'net'));
       if (k2 === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (k2 === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+      else if (k2 === 'slow') { $('errorTitle').textContent = t('err.slowTitle'); $('errorBody').textContent = t('err.slowBody'); }
       else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.netNoCards'); }
       return;
     }
@@ -617,12 +630,13 @@
     showBanner(bannerKind);
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
-    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated');
+    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated' || bannerKind === 'slow');
     $('errorBox').hidden = !showErr;
     if (showErr) {
-      var key = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
+      var key = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : (bannerKind === 'slow' ? 'slow' : 'net'));
       if (key === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (key === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+      else if (key === 'slow') { $('errorTitle').textContent = t('err.slowTitle'); $('errorBody').textContent = t('err.slowBody'); }
       else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
     }
   }
