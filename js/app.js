@@ -199,17 +199,14 @@
     var left = TOTAL_MS;
     if (genStart) left = Math.max(1000, TOTAL_MS - (Date.now() - genStart));
     var ms = Math.min(TIMEOUT_MS, left);
-    /* 掐到的是总预算而不是单次上限，说明这是最后一跳，不该再换接口重试 */
-    var capped = ms < TIMEOUT_MS;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
     return promiseFactory(ctrl).then(function (v) {
       clearTimeout(timer); return v;
     }, function (e) {
       clearTimeout(timer);
-      /* 超时（不是立刻失败）说明对面连得上、只是慢：换 POST 也来不及，直接按「慢」收口。
-         只有 404/5xx 这类立刻回来的失败才值得换接口，那种情况走 kind:'http'，不会到这里。 */
+      /* 只有我们自己那只 timer 掐的才算「慢」。别的失败（连接被拒、断网）是连不上，别混成一句 */
       var netErr = String(e && e.message || e);
-      var slow = capped || /abort/i.test(netErr);
+      var slow = /abort/i.test(netErr);
       return { ok: false, kind: slow ? 'timeout' : 'network', err: netErr };
     });
   }
@@ -679,6 +676,8 @@
             return;
           }
           if (r.kind === 'shape') { fallbackPreset('shape'); return; }
+          /* 重试这一跳如果等到上限，实情是「慢」，别再拿限流那句话说事 */
+          if (r.kind === 'timeout') { fallbackPreset('slow'); return; }
           fallbackPreset('quota');
         });
         return;
