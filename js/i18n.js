@@ -29,6 +29,8 @@ window.I18N = (function () {
       "err.shapeBody": "模型这次没守住「轻松、认真、提问」三种风格。再点一次生成就行，不用改资料。",
       "err.factsTitle": "这次有一条不能发",
       "err.factsBody": "模型写的内容里，有一句在对方资料里找不到依据：要么替你编了一段经历，要么引的原话对不上。发出去就是替你说假话。再点一次生成就行。",
+      "err.quotaTitle": "免费接口叫先等一会儿",
+      "err.quotaBody": "这个免费接口每 45 秒才能用一次，刚才撞上了限流。倒计时走完会自动再试一次；还是不行就过一会儿再点生成。",
 
       "foot.notice": "个人作品演示页。示例里的开场白跑完后原样存着，标了模型。",
 
@@ -50,7 +52,9 @@ window.I18N = (function () {
       "note.selfclaim": "这句在替你说一件资料里没有的事，发出去前改掉。",
       "banner.preset": "这是预置示例，不是刚生成的。",
       "preset.noMatch": "这次没生成成功，而且你贴的资料我手上没有对应的现成结果，所以不拿别人的示例充数。过一会儿再点一次生成。",
+      "preset.quotaNoMatch": "撞上限流了，这次没拿到结果；你贴的资料我手上也没有对应的现成结果，就不拿别人的示例充数。",
       "banner.quota": "这个免费接口每 45 秒才能用一次，这次没赶上。下面是按你这段资料之前跑好的结果。",
+      "banner.quotaNoMatch": "这个免费接口每 45 秒才能用一次，这次没赶上。",
       "facts.title": "用到的事实",
       "facts.missing": "资料里找不到这句",
       "facts.none": "这条没有引用资料里的原话，说的是自己的话。",
@@ -85,6 +89,8 @@ window.I18N = (function () {
       "err.shapeBody": "This run didn't give one casual, one serious and one question line. Tap generate once more — nothing to change.",
       "err.factsTitle": "One line can't be sent",
       "err.factsBody": "One line isn't backed by what you pasted — either it invents an experience for you, or a quote doesn't match the text. Sending it would put words in your mouth. Tap generate once more.",
+      "err.quotaTitle": "The free service asked us to wait",
+      "err.quotaBody": "This free endpoint allows one request every 45 seconds, and this one hit that limit. When the countdown ends it retries once by itself; if that fails too, generate again in a moment.",
 
       "foot.notice": "A personal-project demo. The sample openers were saved as they came out, stamped with the model.",
 
@@ -106,7 +112,9 @@ window.I18N = (function () {
       "note.selfclaim": "This line claims something about you that is not in the profile. Fix it before sending.",
       "banner.preset": "A saved example, not something just generated.",
       "preset.noMatch": "Generation failed, and I have no earlier result for this exact profile — so I won't show you someone else's. Try generating again in a moment.",
+      "preset.quotaNoMatch": "This run hit the rate limit, and I have no earlier result for this exact profile — so I won't show you someone else's.",
       "banner.quota": "This free endpoint only allows one request every 45 seconds, and this one hit that limit. The cards below are earlier runs made from this same profile.",
+      "banner.quotaNoMatch": "This free endpoint only allows one request every 45 seconds, and this one hit that limit.",
       "facts.title": "What it drew on",
       "facts.missing": "not found in the profile",
       "facts.none": "No line from the profile is quoted here — this one says something of its own.",

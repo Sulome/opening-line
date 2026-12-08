@@ -29,6 +29,7 @@
     busy: false,
     removedCount: 0,
     waiting: 0,
+    waitId: 0,
     bannerKind: null
   };
 
@@ -411,7 +412,12 @@
     state.bannerKind = kind || null;
     if (!kind) { b.hidden = true; b.textContent = ''; return; }
     b.hidden = false;
-    b.textContent = t(kind === 'quota' ? 'banner.quota' : 'banner.preset');
+    if (kind === 'quota') {
+      /* 没有对应预录时，别说「下面是按你这段资料跑好的结果」——下面是空的 */
+      b.textContent = t(state.bannerNoMatch ? 'banner.quotaNoMatch' : 'banner.quota');
+      return;
+    }
+    b.textContent = t('banner.preset');
   }
 
   function esc(s) {
@@ -560,8 +566,12 @@
     slowHint(20000, 'busy.slower');
 
     fetchWithFactCheck(profile, state.target).then(function (r) {
+      /* 限流不是"结束"：这次点击还在进行中，按钮必须保持禁用，
+         交给 waitThenRetry 管这一次的倒计时和重试 */
+      if (!r.ok && r.kind === 'ratelimit') { waitThenRetry(r.wait || 0, genId); return; }
       state.busy = false;
       setGoBusy(false);
+      state.waiting = 0;
 
       if (r.ok) {
         state.items = r.items;
@@ -573,7 +583,6 @@
         renderCards(r.items, 'live', null);
         return;
       }
-      if (r.kind === 'ratelimit') { waitThenRetry(r.wait || 0); return; }
       /* 模型两次都没守住三档风格：这不是服务挂了，别让页面说假话 */
       if (r.kind === 'shape') { fallbackPreset('shape'); return; }
       /* 引了资料里没有的原话：也不是服务挂了 */
@@ -583,17 +592,22 @@
   }
 
   function fallbackPreset(bannerKind) {
-    showBanner(bannerKind);
+    var isQuota = (bannerKind === 'quota');
     state.source = 'preset';
     var rec = pickPresetRecord();
     /* 预录是拿别人资料跑的，资料对不上就绝不冒充「给你的结果」 */
     var sameProfile = !!(rec && norm(rec.profile) === norm(state.profile));
+    /* 横幅措辞要先知道对不对得上，否则会说「下面是按你这段资料跑好的结果」而下面是空的 */
+    state.bannerNoMatch = isQuota && !sameProfile;
+    /* 撞限流是「为什么没出结果」的关键，不能因为资料对不上预录就把它擦掉 */
+    showBanner(bannerKind);
     state.presetRecord = rec;
     if (!sameProfile) {
       state.items = [];
-      showBanner(null); /* 没有对应预录，就不该挂「下面是示例」那类横幅 */
-      $('cards').innerHTML = '<p class="skeleton">' + esc(t('preset.noMatch')) + '</p>';
+      if (!isQuota) showBanner(null); /* 没有对应预录，就不该挂「下面是示例」那类横幅；限流那条要留着 */
+      $('cards').innerHTML = '<p class="skeleton">' + esc(t(isQuota ? 'preset.quotaNoMatch' : 'preset.noMatch')) + '</p>';
       $('errorBox').hidden = false;
+      if (isQuota) { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); return; }
       var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
       if (k2 === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (k2 === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
@@ -602,9 +616,10 @@
     }
     state.items = presetItems();
     renderCards(state.items, 'preset', state.presetRecord);
-    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated');
+    var showErr = (bannerKind === 'preset' || bannerKind === 'shape' || bannerKind === 'fabricated' || isQuota);
     $('errorBox').hidden = !showErr;
     if (showErr) {
+      if (isQuota) { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); return; }
       var key = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
       if (key === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (key === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
@@ -613,12 +628,21 @@
   }
 
   /* 402/429：按服务给的秒数倒计时，到点重试一次；仍不行退预录并写明额度用完 */
-  function waitThenRetry(seconds) {
+  function waitThenRetry(seconds, genId) {
     var n = Math.max(1, Math.min(90, Number(seconds) || 20));
-    state.waiting = n;
-    var wid = state.genId;
+    /* 一次点击只允许一条倒计时：新的一条开始，旧的下一拍自己退出，
+       否则两条链同时对同一个显示值做减法，数字会以两倍速度掉 */
+    var wid = (state.waitId = (state.waitId || 0) + 1);
+    var left = n;
+    state.waiting = left;
+    /* 倒计时期间这是"这次点击还在进行中"，按钮必须禁用；用户可以点返回，但不能连点再发一遍 */
+    state.busy = true;
+    setGoBusy(true);
+    setScreen(2);
     function tick() {
-      if (state.waiting <= 0) {
+      if (state.waitId !== wid) return;             /* 旧链作废：不再改屏幕，也不再发请求 */
+      if (genId && state.genId !== genId) return;   /* 这次点击已被放弃（换了资料重新来过） */
+      if (left <= 0) {
         state.waiting = 0;
         /* 倒计时走完，把「还要等 N 秒」换成「正在写…」，别停在最后一秒上 */
         var sk0 = document.querySelector('#cards .skeleton');
@@ -627,6 +651,9 @@
            倒计时结束、真正重试的那一刻重新起算总预算，别把等的这几十秒算进去 */
         genStart = Date.now();
         fetchWithFactCheck(state.profile, state.target).then(function (r) {
+          if (state.waitId !== wid) return;
+          state.busy = false;
+          setGoBusy(false);
           if (r.ok) {
             state.items = r.items;
             state.source = 'live';
@@ -642,8 +669,9 @@
         });
         return;
       }
-      $('cards').innerHTML = '<p class="skeleton">' + esc(t('busy.wait').replace('{n}', String(state.waiting))) + '</p>';
-      state.waiting--;
+      $('cards').innerHTML = '<p class="skeleton">' + esc(t('busy.wait').replace('{n}', String(left))) + '</p>';
+      left--;
+      state.waiting = left;
       setTimeout(tick, 1000);
     }
     tick();
@@ -725,7 +753,17 @@
 
   function wire() {
     $('goBtn').addEventListener('click', startGenerate);
-    $('backBtn').addEventListener('click', function () { setScreen(1); });
+    $('backBtn').addEventListener('click', function () {
+      /* 倒计时中按返回 = 放弃这一次：旧倒计时链作废，按钮恢复，允许改资料重新来过 */
+      if (state.waiting > 0 || state.busy) {
+        state.waitId = (state.waitId || 0) + 1;
+        state.genId = (state.genId || 0) + 1;
+        state.waiting = 0;
+        state.busy = false;
+        setGoBusy(false);
+      }
+      setScreen(1);
+    });
     $('retryBtn').addEventListener('click', function () { startGenerate(); });
     $('againBtn').addEventListener('click', function () { setScreen(1); });
     $('copyAllBtn').addEventListener('click', function () {
@@ -766,6 +804,7 @@
         var bk = state.bannerKind;
         if (bk === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
         else if (bk === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
+        else if (bk === 'quota') { $('errorTitle').textContent = t('err.quotaTitle'); $('errorBody').textContent = t('err.quotaBody'); }
         else {
           var hasCards = !!(state.items && state.items.length);
           $('errorTitle').textContent = t('err.title');
