@@ -30,7 +30,7 @@ window.I18N = (function () {
       "err.factsTitle": "这次有一条不能发",
       "err.factsBody": "模型写的内容里，有一句在对方资料里找不到依据：要么替你编了一段经历，要么引的原话对不上。发出去就是替你说假话。再点一次生成就行。",
 
-      "foot.notice": "个人作品演示页。示例里的开场白跑完后原样存着，标了生成时间和模型。",
+      "foot.notice": "个人作品演示页。示例里的开场白跑完后原样存着，标了模型。",
 
       "tag.style1": "轻松一句",
       "tag.style2": "认真一点",
@@ -84,7 +84,7 @@ window.I18N = (function () {
       "err.factsTitle": "One line can't be sent",
       "err.factsBody": "One line isn't backed by what you pasted — either it invents an experience for you, or a quote doesn't match the text. Sending it would put words in your mouth. Tap generate once more.",
 
-      "foot.notice": "A personal-project demo. The sample openers were saved as they came out, stamped with the time and model.",
+      "foot.notice": "A personal-project demo. The sample openers were saved as they came out, stamped with the model.",
 
       "tag.style1": "Light and easy",
       "tag.style2": "A little more sincere",

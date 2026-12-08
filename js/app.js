@@ -408,13 +408,12 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  /* 页面上不写版本号和日期（宋总 2026-12-08 定的）：只留「这次是刚生成的还是之前跑好的」和模型名 */
   function metaLine(kind, rec) {
-    if (kind === 'preset' && rec && rec.runAt) {
-      var d = new Date(rec.runAt);
-      var stamp = isNaN(d.getTime()) ? '' : d.toLocaleString();
-      return t('meta.replay') + (stamp ? ' · ' + stamp : '') + (rec.model ? ' · ' + rec.model : '') + (rec.promptVer ? ' · ' + rec.promptVer : '');
+    if (kind === 'preset' && rec) {
+      return t('meta.replay') + (rec.model ? ' · ' + rec.model : '');
     }
-    return t('meta.live') + ' · ' + new Date().toLocaleString();
+    return t('meta.live');
   }
 
   function renderCards(items, kind, rec) {
