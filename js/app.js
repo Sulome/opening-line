@@ -716,7 +716,7 @@
         var lg = window.I18N.get();
         var txt = PROMPTS[lg] || PROMPTS.zh;
         $('promptText').textContent = txt;
-        $('promptVer').textContent = PROMPT_VER + ' · ' + txt.length + ' ' + t('prompt.len');
+        $('promptVer').textContent = txt.length + ' ' + t('prompt.len');
       });
     }
   }
@@ -745,7 +745,7 @@
         var lg = window.I18N.get();
         var txt = PROMPTS[lg] || PROMPTS.zh;
         $('promptText').textContent = txt;
-        $('promptVer').textContent = PROMPT_VER + ' · ' + txt.length + ' ' + t('prompt.len');
+        $('promptVer').textContent = txt.length + ' ' + t('prompt.len');
       }
     }
   };
