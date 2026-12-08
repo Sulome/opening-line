@@ -691,6 +691,10 @@
           if (r.kind === 'shape') { fallbackPreset('shape'); return; }
           /* 重试这一跳如果等到上限，实情是「慢」，别再拿限流那句话说事 */
           if (r.kind === 'timeout') { fallbackPreset('slow'); return; }
+          /* 重试这一跳连不上/引错原文/格式坏：都不能算「限流」。
+             这里必须跟主流程那几条分支对齐，否则「先限流、重试又断网」会被说成额度用完 */
+          if (r.kind === 'fabricated') { fallbackPreset('fabricated'); return; }
+          if (r.kind === 'network' || r.kind === 'http') { fallbackPreset('preset'); return; }
           fallbackPreset('quota');
         });
         return;
