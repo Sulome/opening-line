@@ -15,7 +15,7 @@
   var API_POST = 'https://text.pollinations.ai/openai';
   var PROMPT_VER = 'opener-v5';
   var TIMEOUT_MS = 30000;   /* 单次请求 30 秒。历史 36 次真实生成最长 19.1 秒，20 秒只剩 0.9 秒余量，放宽到 30 */
-  var TOTAL_MS = 40000;     /* 一次生成的总预算，到点不管走到哪一步都收口 */
+  var TOTAL_MS = 50000;     /* 一次生成的总预算。50 秒 = 单次上限 30 秒 + 历史最长一次真实生成 19.1 秒；40 秒会把「第一跳 20 秒才 500、第二跳 25 秒能成」这种本来能出的结果掐掉 */
   var MIN_CHARS = 20;          /* 去掉所有空白后少于 20 个字符 → 资料不足 */
   var STYLE_ORDER = ['casual', 'serious', 'question'];
 
