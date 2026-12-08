@@ -661,6 +661,19 @@
         /* 限流等待是服务端明确要求的「过一会儿再来」，不是没响应：
            倒计时结束、真正重试的那一刻重新起算总预算，别把等的这几十秒算进去 */
         genStart = Date.now();
+        /* 重试这一跳也挂递进提示：倒计时结束后最多还要等 30 秒，
+           页面上不能一直停在「正在写…」。用同一套 wid/genId 校验，旧链不许盖新页面 */
+        function retryHint(ms, key) {
+          setTimeout(function () {
+            if (state.waitId !== wid) return;
+            if (genId && state.genId !== genId) return;
+            if (state.waiting > 0) return;
+            var sk = document.querySelector('#cards .skeleton');
+            if (sk) sk.textContent = t(key);
+          }, ms);
+        }
+        retryHint(8000, 'busy.slow');
+        retryHint(20000, 'busy.slower');
         fetchWithFactCheck(state.profile, state.target).then(function (r) {
           if (state.waitId !== wid) return;
           state.busy = false;
