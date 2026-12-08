@@ -502,8 +502,6 @@
         box.appendChild(card);
       })(items[i], i);
     }
-    $('resultNote').hidden = !(state.removedCount > 0);
-    if (state.removedCount > 0) $('resultNote').textContent = t('note.removed');
   }
 
   /* ---------- 主流程 ---------- */
@@ -573,7 +571,7 @@
       var k2 = (bannerKind === 'shape') ? 'shape' : (bannerKind === 'fabricated' ? 'fabricated' : 'net');
       if (k2 === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
       else if (k2 === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
-      else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
+      else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.netNoCards'); }
       return;
     }
     state.items = presetItems();
@@ -734,7 +732,11 @@
         var bk = state.bannerKind;
         if (bk === 'shape') { $('errorTitle').textContent = t('err.shapeTitle'); $('errorBody').textContent = t('err.shapeBody'); }
         else if (bk === 'fabricated') { $('errorTitle').textContent = t('err.factsTitle'); $('errorBody').textContent = t('err.factsBody'); }
-        else { $('errorTitle').textContent = t('err.title'); $('errorBody').textContent = t('err.body'); }
+        else {
+          var hasCards = !!(state.items && state.items.length);
+          $('errorTitle').textContent = t('err.title');
+          $('errorBody').textContent = t(hasCards ? 'err.body' : 'err.netNoCards');
+        }
       }
       if (state.items && state.items.length && state.screen === 2) {
         renderCards(state.items, state.source, state.source === 'preset' ? state.presetRecord : null);

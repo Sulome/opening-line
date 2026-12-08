@@ -24,6 +24,7 @@ window.I18N = (function () {
 
       "err.title": "现在连不上模型",
       "err.body": "生成服务这会儿没通。下面的例子里还能看到之前跑好的几条。",
+      "err.netNoCards": "生成服务这会儿没通。这次没有能直接给你的现成结果，过一会儿再点一次生成。",
       "err.shapeTitle": "这次没按三种风格给",
       "err.shapeBody": "模型这次没守住「轻松、认真、提问」三种风格。再点一次生成就行，不用改资料。",
       "err.factsTitle": "这次有一条不能发",
@@ -44,8 +45,6 @@ window.I18N = (function () {
       "err.tooShort": "资料太少，给我一句对方写的自我介绍就行。",
       "busy.wait": "还要等 {n} 秒",
       "btn.retry": "再试一次",
-      "note.removed": "有一条没用上：它写了资料里没有的事。",
-      "note.redo": "这批不算，重新写一遍。",
       "note.selfclaim": "这句在替你说一件资料里没有的事，发出去前改掉。",
       "banner.preset": "这是预置示例，不是刚生成的。",
       "preset.noMatch": "这次没生成成功，而且你贴的资料我手上没有对应的现成结果，所以不拿别人的示例充数。过一会儿再点一次生成。",
@@ -79,6 +78,7 @@ window.I18N = (function () {
 
       "err.title": "Can't reach the model right now",
       "err.body": "The generation service is down. The examples below still have a few runs from earlier.",
+      "err.netNoCards": "The generation service is down, and I have nothing ready for this profile. Try generating again in a moment.",
       "err.shapeTitle": "The model didn't keep the three styles",
       "err.shapeBody": "This run didn't give one casual, one serious and one question line. Tap generate once more — nothing to change.",
       "err.factsTitle": "One line can't be sent",
@@ -99,8 +99,6 @@ window.I18N = (function () {
       "err.tooShort": "Not much to go on. Paste a line or two of their bio.",
       "busy.wait": "{n}s to go",
       "btn.retry": "Try once more",
-      "note.removed": "One draft didn't make it — it contained something not in the profile.",
-      "note.redo": "That batch didn't hold up. Writing them again.",
       "note.selfclaim": "This line claims something about you that is not in the profile. Fix it before sending.",
       "banner.preset": "A saved example, not something just generated.",
       "preset.noMatch": "Generation failed, and I have no earlier result for this exact profile — so I won't show you someone else's. Try generating again in a moment.",
