@@ -550,6 +550,8 @@
     function slowHint(ms, key) {
       setTimeout(function () {
         if (!state.busy || state.genId !== genId) return;
+        /* 正在按服务给的秒数倒计时时，别拿「还在写」把倒计时盖掉 */
+        if (state.waiting > 0) return;
         var sk = document.querySelector('#cards .skeleton');
         if (sk) sk.textContent = t(key);
       }, ms);
@@ -614,8 +616,16 @@
   function waitThenRetry(seconds) {
     var n = Math.max(1, Math.min(90, Number(seconds) || 20));
     state.waiting = n;
+    var wid = state.genId;
     function tick() {
       if (state.waiting <= 0) {
+        state.waiting = 0;
+        /* 倒计时走完，把「还要等 N 秒」换成「正在写…」，别停在最后一秒上 */
+        var sk0 = document.querySelector('#cards .skeleton');
+        if (sk0) sk0.textContent = t('busy.generating');
+        /* 限流等待是服务端明确要求的「过一会儿再来」，不是没响应：
+           倒计时结束、真正重试的那一刻重新起算总预算，别把等的这几十秒算进去 */
+        genStart = Date.now();
         fetchWithFactCheck(state.profile, state.target).then(function (r) {
           if (r.ok) {
             state.items = r.items;
