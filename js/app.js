@@ -14,7 +14,8 @@
   var API_GET = 'https://text.pollinations.ai/';
   var API_POST = 'https://text.pollinations.ai/openai';
   var PROMPT_VER = 'opener-v5';
-  var TIMEOUT_MS = 45000;
+  var TIMEOUT_MS = 20000;   /* 单次请求 20 秒。GET 超时后还会改走 POST，最坏 40 秒收口（原来 45+45=90 秒） */
+  var TOTAL_MS = 40000;     /* 一次生成的总预算，到点不管走到哪一步都收口 */
   var MIN_CHARS = 20;          /* 去掉所有空白后少于 20 个字符 → 资料不足 */
   var STYLE_ORDER = ['casual', 'serious', 'question'];
 
@@ -186,9 +187,18 @@
     return oneLine(PROMPTS[lg] + ' ' + body + (extra ? ' ' + extra : ''));
   }
 
+  var genStart = 0;
+
   function withTimeout(promiseFactory) {
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT_MS);
+    /* 总预算用完就别再发下一跳了，直接按「没通」收口，别让用户干等 */
+    if (genStart && (Date.now() - genStart) >= TOTAL_MS) {
+      return Promise.resolve({ ok: false, kind: 'network', err: 'total budget used' });
+    }
+    var left = TOTAL_MS;
+    if (genStart) left = Math.max(1000, TOTAL_MS - (Date.now() - genStart));
+    var ms = Math.min(TIMEOUT_MS, left);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
     return promiseFactory(ctrl).then(function (v) {
       clearTimeout(timer); return v;
     }, function (e) {
@@ -267,6 +277,7 @@
 
   /* 一次生成：GET 单行 → 形态/接口问题再试 POST；402 不重试，直接报限流 */
   function fetchOnce(profile, targetLang, extra) {
+    if (!genStart) genStart = Date.now();
     return callGet(profile, targetLang, extra).then(function (r) {
       if (r.ok) return r;
       if (r.kind === 'ratelimit') return r;
@@ -512,6 +523,7 @@
 
   function startGenerate() {
     if (state.busy) return;
+    genStart = Date.now();          /* 一次生成从一开始就计时，跨 GET/POST/纠正重问共用一份预算 */
     var profile = String($('profile').value || '').replace(/\r/g, '').trim();
     state.profile = profile;
     state.removedCount = 0;
@@ -531,6 +543,19 @@
     setGoBusy(true);
     setScreen(2);
     $('cards').innerHTML = '<p class="skeleton">' + esc(t('busy.generating')) + '</p>';
+
+    /* 点了以后不能干等：8 秒说一句「还在写」，20 秒说一句「今天有点慢」。
+       只改这句提示，不打断请求；请求回来或超时收口时会被覆盖/清掉。 */
+    var genId = (state.genId = (state.genId || 0) + 1);
+    function slowHint(ms, key) {
+      setTimeout(function () {
+        if (!state.busy || state.genId !== genId) return;
+        var sk = document.querySelector('#cards .skeleton');
+        if (sk) sk.textContent = t(key);
+      }, ms);
+    }
+    slowHint(8000, 'busy.slow');
+    slowHint(20000, 'busy.slower');
 
     fetchWithFactCheck(profile, state.target).then(function (r) {
       state.busy = false;

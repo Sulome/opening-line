@@ -41,6 +41,8 @@ window.I18N = (function () {
       "btn.pick": "用这条",
       "diff.title": "改了什么",
       "busy.generating": "正在写…",
+      "busy.slow": "还在写，一般十秒内出来。",
+      "busy.slower": "今天这个免费接口有点慢。你可以再等一会儿，或者换一段资料再试。",
 
       "err.tooShort": "资料太少，给我一句对方写的自我介绍就行。",
       "busy.wait": "还要等 {n} 秒",
@@ -95,6 +97,8 @@ window.I18N = (function () {
       "btn.pick": "Use this one",
       "diff.title": "What changed",
       "busy.generating": "Writing…",
+      "busy.slow": "Still writing — usually under ten seconds.",
+      "busy.slower": "The free service is slow today. You can wait a bit longer, or try again with a different profile.",
 
       "err.tooShort": "Not much to go on. Paste a line or two of their bio.",
       "busy.wait": "{n}s to go",
